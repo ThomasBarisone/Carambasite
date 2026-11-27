@@ -20,7 +20,7 @@ interface DemoDB {
   seq: { matricola: number; verbale: number }
 }
 
-const DB_KEY = 'rsrp_demo_db_v1'
+const DB_KEY = 'rsrp_demo_db_v2'
 const SESSION_KEY = 'rsrp_demo_session'
 const FILES_KEY = 'rsrp_demo_files'
 export const DEMO_PASSWORD = 'demo1234'
@@ -97,7 +97,7 @@ function seed(): DemoDB {
   let matricola = 1001
   t.profiles = people.map(([email, nome, cognome, rank_id], i) => {
     const id = uuid()
-    const mail = email || `${nome[0].toLowerCase()}.${cognome.toLowerCase().replace(/\s/g, '')}@arma-rsrp.it`
+    const mail = email || `${nome[0].toLowerCase()}.${cognome.toLowerCase().replace(/\s/g, '')}@rsrp.it`
     auth.push({ id, email: mail, password: DEMO_PASSWORD })
     return {
       id,
@@ -114,6 +114,7 @@ function seed(): DemoDB {
       is_editor: false,
       arruolato_il: new Date(Date.now() - (90 - i * 6) * 86400000).toISOString().slice(0, 10),
       created_at: now(),
+      _prova: true,
     }
   })
 
@@ -189,10 +190,8 @@ function seed(): DemoDB {
     { id: uuid(), user_id: t.profiles[8].id, autore_id: t.profiles[4].id, tipo: 'encomio', motivo: 'Ottima gestione di un inseguimento ad alto rischio.', created_at: new Date(Date.now() - 4 * 86400000).toISOString() },
     { id: uuid(), user_id: t.profiles[10].id, autore_id: t.profiles[4].id, tipo: 'richiamo', motivo: 'Servizio lasciato aperto a fine turno.', created_at: new Date(Date.now() - 2 * 86400000).toISOString() },
   ]
-  t.ricercati = [
-    { id: uuid(), nome: 'Salvatore', cognome: 'Mancuso', alias: '"Il Barone"', foto_url: '', reati: 'Rapina (art. 628 c.p.), Porto abusivo di armi (art. 699 c.p.)', pericolosita: 'alta', taglia: 25000, stato: 'ricercato', note: 'Visto l\'ultima volta in zona porto a bordo di un SUV nero.', created_at: now() },
-    { id: uuid(), nome: 'Nicola', cognome: 'Ferri', alias: '', foto_url: '', reati: 'Evasione (art. 385 c.p.)', pericolosita: 'media', taglia: 8000, stato: 'ricercato', note: '', created_at: now() },
-  ]
+  // Nessun ricercato di prova: la lista la compilano Ispettori, Ufficiali e Generali
+  t.ricercati = []
   t.verbali = [
     {
       id: uuid(), numero: 'VB-2026-0001', autore_id: t.profiles[8].id, data: new Date(Date.now() - 86400000).toISOString().slice(0, 10), luogo: 'Via del Corso',
@@ -541,8 +540,9 @@ export function createDemoAdapter(): Adapter {
         .sort((a, b) => (a!.started_at < b!.started_at ? -1 : 1))
     },
     public_gerarchia() {
+      // Gli account di prova non compaiono: la gerarchia mostra solo i militari creati dal Comando
       return T('profiles')
-        .filter((p) => p.stato === 'attivo')
+        .filter((p) => p.stato === 'attivo' && !p._prova)
         .map((p) => ({ id: p.id, nome: p.nome, cognome: p.cognome, rank_id: p.rank_id, foto_url: p.foto_url }))
         .sort((a, b) => (rankOf(b.rank_id)?.ordine ?? 0) - (rankOf(a.rank_id)?.ordine ?? 0) || a.cognome.localeCompare(b.cognome))
     },

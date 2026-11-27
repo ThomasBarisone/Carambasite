@@ -29,7 +29,7 @@ export function CartaRicercato({ r }: { r: Ricercato }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <span className={`chip border ${PERICOLOSITA[r.pericolosita]}`}>Pericolosità {r.pericolosita}</span>
+          <span className={`chip ${PERICOLOSITA[r.pericolosita]}`}>Pericolosità {r.pericolosita}</span>
           <h3 className="mt-2 text-xl uppercase leading-tight">
             {r.nome} {r.cognome}
           </h3>

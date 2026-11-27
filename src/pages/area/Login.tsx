@@ -49,7 +49,7 @@ export default function Login() {
               <span className="label">Email di servizio</span>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-notte-300" />
-                <input className="input pl-10" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="nome.cognome@arma-rsrp.it" />
+                <input className="input pl-10" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="nome.cognome@rsrp.it" />
               </div>
             </label>
             <label className="block">

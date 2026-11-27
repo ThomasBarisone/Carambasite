@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarCheck, FileSignature, HandHeart, Megaphone, Phone, Receipt, Scale, ShieldCheck, Siren, Star, UserSearch } from 'lucide-react'
 import { ScieTricolori } from '../../components/Brand'
+import { Emblema, Toppa } from '../../components/Emblema'
 import { Icon } from '../../components/Icon'
 import { Insegna } from '../../components/Insegna'
 import { useApp, useAsync } from '../../lib/app'
@@ -122,13 +123,19 @@ function Hero() {
   )
 }
 
-function SectionTitle({ eyebrow, title, children, id }: { eyebrow: string; title: string; children?: ReactNode; id?: string }) {
+// Numero di sezione automatico (contatore CSS): le sezioni vuote non vengono contate
+function SectionTitle({ eyebrow, title, children, id }: { n?: string; eyebrow: string; title: string; children?: ReactNode; id?: string }) {
   return (
-    <div id={id} className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <div className="mb-2 font-serif text-xs tracking-[0.3em] text-oro-300 uppercase">{eyebrow}</div>
-        <h2 className="text-3xl uppercase sm:text-4xl">{title}</h2>
-        <div className="banda-rossa mt-3 h-[3px] w-28 rounded" />
+    <div id={id} className="conta-sezione relative mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="relative pt-6">
+        <span aria-hidden className="numero-sezione numero-auto absolute -left-2 -top-6 text-[104px] sm:text-[128px]" />
+        <div className="relative mb-3 flex items-center gap-3">
+          <span className="doppia-banda-v" />
+          <span className="numero-auto font-display text-sm tracking-[0.25em] text-oro-300" />
+          <span className="h-px w-8 bg-oro-400/40" />
+          <span className="font-serif text-xs tracking-[0.3em] text-notte-100 uppercase">{eyebrow}</span>
+        </div>
+        <h2 className="relative text-4xl uppercase sm:text-5xl">{title}</h2>
       </div>
       {children}
     </div>
@@ -138,21 +145,28 @@ function SectionTitle({ eyebrow, title, children, id }: { eyebrow: string; title
 function Servizi() {
   const { settings } = useApp()
   const cards = [
-    { to: '/prenotazioni', icon: <CalendarCheck className="h-6 w-6" />, title: 'Prenotazioni', text: 'Colloqui, denunce e appuntamenti al Comando per gli attestati.' },
-    { to: '/listini', icon: <Receipt className="h-6 w-6" />, title: 'Listini', text: 'Codice penale, codice della strada e prezzi degli attestati.' },
-    { to: '/bando', icon: <FileSignature className="h-6 w-6" />, title: 'Lavora con noi', text: settings.bando_aperto ? 'Il bando è aperto: invia la tua candidatura.' : 'Il bando è chiuso: segui i comunicati.' },
-    { to: '/materiale-formativo', icon: <Scale className="h-6 w-6" />, title: 'Formazione', text: 'Storia, gradi, reparti, procedure e direttive della Procura.' },
+    { to: '/prenotazioni', icon: <CalendarCheck className="h-5 w-5" />, title: 'Prenotazioni', text: 'Colloqui, denunce e appuntamenti al Comando per gli attestati.' },
+    { to: '/listini', icon: <Receipt className="h-5 w-5" />, title: 'Listini', text: 'Codice penale, codice della strada e prezzi degli attestati.' },
+    { to: '/bando', icon: <FileSignature className="h-5 w-5" />, title: 'Lavora con noi', text: settings.bando_aperto ? 'Il bando è aperto: invia la tua candidatura.' : 'Il bando è chiuso: segui i comunicati.' },
+    { to: '/materiale-formativo', icon: <Scale className="h-5 w-5" />, title: 'Formazione', text: 'Storia, gradi, reparti, procedure e direttive della Procura.' },
   ]
   return (
     <section id="servizi" className="relative z-10 mx-auto -mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c, i) => (
-          <Link key={c.to} to={c.to} className="card card-hover group relative overflow-hidden p-6" style={{ animationDelay: `${i * 60}ms` }}>
-            <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-arma-500/10 blur-2xl transition group-hover:bg-oro-500/15" />
-            <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl border border-oro-500/30 bg-oro-500/10 text-oro-300">{c.icon}</div>
-            <h3 className="text-lg uppercase">{c.title}</h3>
-            <p className="mt-1.5 text-sm text-notte-200">{c.text}</p>
-            <ArrowRight className="mt-4 h-5 w-5 text-arma-400 transition group-hover:translate-x-1" />
+          <Link key={c.to} to={c.to} className="card card-hover group relative overflow-hidden p-6 pl-8" style={{ animationDelay: `${i * 60}ms` }}>
+            <span className="doppia-banda-v absolute left-0 top-6 h-14" />
+            <span aria-hidden className="numero-sezione absolute -bottom-3 right-3 text-[88px] transition group-hover:[-webkit-text-stroke-color:rgba(223,189,82,0.35)]">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <Emblema size={46} tono={i % 2 ? 'notte' : 'arma'}>
+              {c.icon}
+            </Emblema>
+            <h3 className="mt-4 text-xl uppercase tracking-wider">{c.title}</h3>
+            <p className="relative mt-1.5 text-sm text-notte-200">{c.text}</p>
+            <span className="mt-5 inline-flex items-center gap-2 font-display text-xs uppercase tracking-[0.2em] text-arma-300 transition group-hover:gap-3 group-hover:text-oro-300">
+              Accedi <ArrowRight className="h-4 w-4" />
+            </span>
           </Link>
         ))}
       </div>
@@ -172,12 +186,12 @@ function ChiSiamo() {
     <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
       <div className="grid items-center gap-12 lg:grid-cols-2">
         <div>
-          <SectionTitle eyebrow="Chi siamo" title="Al servizio della città" />
+          <SectionTitle n="01" eyebrow="Chi siamo" title="Al servizio della città" />
           <p className="text-lg leading-relaxed text-notte-100">{settings.chi_siamo}</p>
-          <div className="mt-8 flex items-center gap-4 rounded-2xl border border-arma-500/30 bg-gradient-to-r from-arma-600/20 to-transparent p-5">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-arma-600 text-white shadow-lg shadow-arma-900/40">
-              <Phone className="h-7 w-7" />
-            </div>
+          <div className="card mt-8 flex items-center gap-5 p-5 [--edge:rgba(212,32,60,0.45)]">
+            <Emblema size={52}>
+              <Phone className="h-6 w-6" />
+            </Emblema>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-arma-200">Emergenza in città</div>
               <div className="font-display text-4xl text-white">{settings.numero_emergenza}</div>
@@ -187,8 +201,10 @@ function ChiSiamo() {
         <div className="grid gap-4 sm:grid-cols-2">
           {valori.map((v, i) => (
             <div key={v.t} className={`card p-6 ${i % 2 ? 'sm:translate-y-8' : ''}`}>
-              <div className="mb-3 grid h-10 w-10 place-items-center rounded-lg bg-arma-600/20 text-arma-300">{v.icon}</div>
-              <h3 className="text-lg uppercase">{v.t}</h3>
+              <Emblema size={40} tono="notte" stitched>
+                {v.icon}
+              </Emblema>
+              <h3 className="mt-3 text-lg uppercase tracking-wider">{v.t}</h3>
               <p className="mt-1 text-sm text-notte-200">{v.d}</p>
             </div>
           ))}
@@ -204,10 +220,11 @@ function Comunicati() {
   if (!list.length) return null
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <SectionTitle eyebrow="Dal Comando" title="Comunicati" />
+      <SectionTitle n="02" eyebrow="Dal Comando" title="Comunicati" />
       <div className="grid gap-5 md:grid-cols-3">
         {list.map((c, i) => (
-          <article key={c.id} className={`card relative flex flex-col p-6 ${i === 0 && c.in_evidenza ? 'border-oro-500/40 md:col-span-1' : ''}`}>
+          <article key={c.id} className={`card relative flex flex-col p-6 pl-8 ${i === 0 && c.in_evidenza ? '[--edge:rgba(223,189,82,0.5)]' : ''}`}>
+            <span className="doppia-banda-v absolute left-0 top-6" />
             <div className="mb-3 flex items-center gap-2 text-xs text-notte-300">
               <Megaphone className="h-4 w-4 text-arma-400" />
               {dataBreve(c.created_at)}
@@ -229,20 +246,20 @@ function Reparti() {
     <section className="relative my-12 overflow-hidden border-y border-white/10 bg-notte-900/50 py-24">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_left,rgba(201,162,39,0.08),transparent_50%)]" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle eyebrow="La nostra struttura" title="I reparti">
+        <SectionTitle n="03" eyebrow="La nostra struttura" title="I reparti">
           <Link to="/materiale-formativo#reparti" className="btn-ghost btn-sm self-start sm:self-auto">
             Scopri di più <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {settings.reparti.map((r) => (
-            <div key={r.sigla + r.titolo} className="card card-hover group p-6">
-              <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-arma-500 to-arma-700 text-white shadow-lg shadow-arma-900/40 transition group-hover:scale-110">
-                <Icon name={r.icona} className="h-6 w-6" />
+            <div key={r.sigla + r.titolo} className="card card-hover group flex flex-col items-center p-6 text-center">
+              <div className="transition duration-500 group-hover:-rotate-3 group-hover:scale-105">
+                <Toppa sigla={r.sigla} icon={<Icon name={r.icona} className="h-7 w-7" />} size={112} />
               </div>
-              <div className="font-display text-2xl tracking-wider text-oro-300">{r.sigla}</div>
-              <h3 className="mt-1 text-sm uppercase text-white">{r.titolo}</h3>
-              <p className="mt-2 text-sm text-notte-200">{r.descrizione}</p>
+              <h3 className="mt-5 text-sm uppercase tracking-wider text-white">{r.titolo}</h3>
+              <span className="doppia-banda my-3 w-10 [clip-path:none]" />
+              <p className="text-sm text-notte-200">{r.descrizione}</p>
             </div>
           ))}
         </div>
@@ -258,7 +275,7 @@ function RicercatiPreview() {
   const col = { bassa: 'bg-emerald-500/15 text-emerald-300', media: 'bg-oro-500/15 text-oro-300', alta: 'bg-arma-600/20 text-arma-300', estrema: 'bg-arma-600 text-white' }
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <SectionTitle eyebrow="Avviso alla cittadinanza" title="I più ricercati">
+      <SectionTitle n="04" eyebrow="Avviso alla cittadinanza" title="I più ricercati">
         <Link to="/ricercati" className="btn-ghost btn-sm self-start sm:self-auto">
           Tutti i ricercati <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -289,7 +306,7 @@ function Galleria() {
   if (!settings.galleria?.length) return null
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <SectionTitle eyebrow="In servizio" title="Galleria" />
+      <SectionTitle n="05" eyebrow="In servizio" title="Galleria" />
       <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
         {settings.galleria.map((f, i) => (
           <figure key={i} className="group relative mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-white/10">
@@ -307,7 +324,8 @@ function BandoCta() {
   if (!settings.bando_aperto) return null
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl border border-arma-500/40 bg-gradient-to-br from-arma-600 via-arma-700 to-notte-900 p-8 sm:p-12">
+      <div className="chamfer relative overflow-hidden bg-gradient-to-br from-arma-600 via-arma-700 to-notte-900 p-8 sm:p-12 [--cut:34px]">
+        <div className="absolute inset-y-0 right-[18%] hidden w-10 bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_0_8px,transparent_8px_14px,rgba(255,255,255,0.12)_14px_22px)] md:block" />
         <img src="/img/carabinieri-logo-light.png" alt="" className="pointer-events-none absolute -right-10 -top-6 h-72 opacity-10" />
         <div className="relative max-w-2xl">
           <div className="font-serif text-xs tracking-[0.3em] text-oro-200 uppercase">Bando aperto</div>
@@ -330,11 +348,28 @@ function Gerarchia() {
   return (
     <section className="relative mt-12 overflow-hidden border-t border-white/10 bg-gradient-to-b from-notte-900/60 to-notte-950 py-24">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle id="gerarchia" eyebrow="Catena di comando" title="Gerarchia" />
+        <SectionTitle n="06" id="gerarchia" eyebrow="Catena di comando" title="Gerarchia" />
         {loading ? (
           <div className="h-40" />
         ) : !people.length ? (
-          <p className="text-notte-200">L'organigramma verrà pubblicato a breve.</p>
+          <div className="card relative overflow-hidden p-8 sm:p-10">
+            <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="flex items-center gap-5">
+                <Emblema size={58} tono="notte" stitched>
+                  <ShieldCheck className="h-6 w-6" />
+                </Emblema>
+                <div>
+                  <h3 className="text-2xl uppercase">Organigramma in aggiornamento</h3>
+                  <p className="mt-1 max-w-xl text-sm text-notte-200">I militari compariranno qui con il loro grado non appena il Comando li avrà arruolati.</p>
+                </div>
+              </div>
+              <div className="flex items-end gap-3 opacity-60" aria-hidden>
+                {['chev-red-2', 'chev-silver-3', 'lgt', 'tower-3', 'gen-cg'].map((c) => (
+                  <Insegna key={c} code={c} size={64} />
+                ))}
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="space-y-10">
             {livelli.map((l) => {
@@ -378,7 +413,7 @@ function Gerarchia() {
 
 export default function Home() {
   return (
-    <>
+    <div className="[counter-reset:sezione]">
       <Hero />
       <Servizi />
       <ChiSiamo />
@@ -388,6 +423,6 @@ export default function Home() {
       <Galleria />
       <BandoCta />
       <Gerarchia />
-    </>
+    </div>
   )
 }

@@ -26,7 +26,10 @@ function NavGroup({ title, items }: { title: string; items: Item[] }) {
   if (!items.length) return null
   return (
     <div>
-      <div className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-notte-300">{title}</div>
+      <div className="mb-1.5 flex items-center gap-2 px-3 font-display text-[11px] uppercase tracking-[0.22em] text-notte-300">
+        <span className="h-px w-3 bg-arma-500" />
+        {title}
+      </div>
       <div className="space-y-0.5">
         {items.map((it) => (
           <NavLink
@@ -34,8 +37,8 @@ function NavGroup({ title, items }: { title: string; items: Item[] }) {
             to={it.to}
             end={it.end}
             className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
-                isActive ? 'bg-gradient-to-r from-arma-600/30 to-arma-600/5 text-white shadow-inner ring-1 ring-arma-500/30' : 'text-notte-100 hover:bg-white/5 hover:text-white'
+              `group flex items-center gap-3 rounded-none px-3 py-2 text-sm font-medium transition ${
+                isActive ? 'bg-gradient-to-r from-arma-600/30 to-transparent text-white shadow-[inset_3px_0_0_var(--color-arma-500)]' : 'text-notte-100 hover:bg-white/5 hover:text-white'
               }`
             }
           >
@@ -75,7 +78,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Loghi size={34} />
         </Link>
       </div>
-      <Link to={`${base}/tesserino`} className="mx-3 mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-gradient-to-br from-notte-800 to-notte-900 p-3 transition hover:border-oro-500/40">
+      <Link to={`${base}/tesserino`} className="card card-hover mx-3 mb-4 flex items-center gap-3 p-3 [--cut:12px]">
         <div className="relative grid h-14 w-10 shrink-0 place-items-center">
           <Insegna code={rank?.insegna ?? 'plain'} size={54} title={rank?.nome} />
         </div>

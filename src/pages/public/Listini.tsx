@@ -116,11 +116,11 @@ export default function Listini() {
 
         {categorie.length > 1 && (
           <div className="mt-5 flex flex-wrap gap-2">
-            <button onClick={() => setCat(null)} className={`chip border py-1 ${!cat ? 'border-white bg-white text-notte-950' : 'border-white/15 text-notte-100 hover:border-white/40'}`}>
+            <button onClick={() => setCat(null)} className={`chip py-1 ${!cat ? 'bg-white text-notte-950' : 'bg-white/8 text-notte-100 hover:bg-white/15'}`}>
               Tutte
             </button>
             {categorie.map((c) => (
-              <button key={c} onClick={() => setCat(c === cat ? null : c)} className={`chip border py-1 ${cat === c ? 'border-white bg-white text-notte-950' : 'border-white/15 text-notte-100 hover:border-white/40'}`}>
+              <button key={c} onClick={() => setCat(c === cat ? null : c)} className={`chip py-1 ${cat === c ? 'bg-white text-notte-950' : 'bg-white/8 text-notte-100 hover:bg-white/15'}`}>
                 {c}
               </button>
             ))}

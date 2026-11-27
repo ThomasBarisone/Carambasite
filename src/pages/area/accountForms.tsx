@@ -35,7 +35,7 @@ export function RankSelect({ value, onChange, maxOrder }: { value: string; onCha
 export function suggerisciEmail(nome: string, cognome: string) {
   const n = slugify(nome).replace(/-/g, '')
   const c = slugify(cognome).replace(/-/g, '')
-  return n && c ? `${n[0]}.${c}@arma-rsrp.it` : ''
+  return n && c ? `${n}.${c}@rsrp.it` : ''
 }
 
 export function NuovoAccountModal({

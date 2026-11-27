@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, Info, Loader2, X } from 'lucide-react'
+import { Emblema } from './Emblema'
 
 // ------------------------------------------------------------ spinner / stati
 export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
@@ -174,15 +175,15 @@ export function useUi() {
 // ------------------------------------------------------------ tabs
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[] }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-notte-950/60 p-1" role="tablist">
+    <div className="flex gap-1 overflow-x-auto border-b border-white/10 pb-px" role="tablist">
       {items.map((it) => (
         <button
           key={it.id}
           role="tab"
           aria-selected={value === it.id}
           onClick={() => onChange(it.id)}
-          className={`flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-            value === it.id ? 'bg-arma-600 text-white shadow' : 'text-notte-100 hover:bg-white/5 hover:text-white'
+          className={`tab-on flex shrink-0 items-center gap-2 px-4 py-2 font-display text-[13px] uppercase tracking-[0.1em] transition ${
+            value === it.id ? 'bg-gradient-to-b from-arma-500 to-arma-700 text-white' : 'text-notte-100 hover:bg-white/5 hover:text-white'
           }`}
         >
           {it.label}
@@ -196,10 +197,18 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
 export function AreaTitle({ title, subtitle, icon, actions }: { title: string; subtitle?: ReactNode; icon?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex items-center gap-3">
-        {icon && <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-oro-500/30 bg-oro-500/10 text-oro-300">{icon}</div>}
+      <div className="flex items-center gap-4">
+        {icon && (
+          <Emblema size={44} tono="notte" stitched>
+            {icon}
+          </Emblema>
+        )}
         <div>
-          <h1 className="text-2xl uppercase sm:text-3xl">{title}</h1>
+          <div className="mb-1 flex items-center gap-2">
+            <span className="doppia-banda-v h-3.5" />
+            <span className="font-serif text-[10px] tracking-[0.3em] text-oro-300 uppercase">Area riservata</span>
+          </div>
+          <h1 className="text-2xl uppercase tracking-wide sm:text-3xl">{title}</h1>
           {subtitle && <p className="mt-0.5 text-sm text-notte-200">{subtitle}</p>}
         </div>
       </div>
@@ -209,15 +218,12 @@ export function AreaTitle({ title, subtitle, icon, actions }: { title: string; s
 }
 
 export function Stat({ label, value, icon, accent = 'oro', hint }: { label: string; value: ReactNode; icon: ReactNode; accent?: 'oro' | 'arma' | 'verde' | 'notte'; hint?: ReactNode }) {
-  const colors = {
-    oro: 'text-oro-300 bg-oro-500/10 border-oro-500/25',
-    arma: 'text-arma-300 bg-arma-600/15 border-arma-500/30',
-    verde: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25',
-    notte: 'text-notte-100 bg-white/5 border-white/10',
-  }[accent]
+  const tono = ({ oro: 'oro', arma: 'arma', verde: 'verde', notte: 'notte' } as const)[accent]
   return (
     <div className="card flex items-center gap-4 p-4 sm:p-5">
-      <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border ${colors}`}>{icon}</div>
+      <Emblema size={46} tono={tono}>
+        <span className="[&_svg]:h-5 [&_svg]:w-5">{icon}</span>
+      </Emblema>
       <div className="min-w-0">
         <div className="text-xs font-semibold uppercase tracking-wider text-notte-200">{label}</div>
         <div className="font-display text-2xl text-white sm:text-3xl">{value}</div>

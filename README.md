@@ -60,11 +60,11 @@ Apri http://localhost:5173. Senza Supabase configurato il sito parte in **modali
 ### Passo 1 — Database su Supabase
 1. Crea un account su **[supabase.com](https://supabase.com)** → **New project** (regione consigliata: *Central EU / Frankfurt*). Annota la password del database.
 2. Apri **SQL Editor** → **New query**, incolla **tutto** il contenuto di [`supabase/setup_completo.sql`](supabase/setup_completo.sql) e premi **Run**. Crea tabelle, permessi, gradi, PMZ, listini e testi iniziali (si può rilanciare senza danni).
-3. Crea il tuo account da **Comandante Generale** con una nuova query (sostituisci i dati):
+3. Crea gli account da **Comandante Generale** (il grado più alto) con una nuova query, una riga per ogni account (sostituisci i dati):
    ```sql
-   select public.setup_comandante('tua.email@arma-rsrp.it', 'UnaPasswordSicura', 'Nome', 'Cognome');
+   select public.setup_comandante('nome.cognome@rsrp.it', 'password', 'Nome', 'Cognome');
    ```
-   L'email può essere inventata: non viene mai inviata nessuna mail.
+   L'email può essere inventata: non viene mai inviata nessuna mail. **Non scrivere mai le password nei file del repository**: è pubblico. Rilanciando la riga con la stessa email si cambiano password e nome.
 4. **Authentication → Sign In / Providers → Email**: disattiva **"Allow new users to sign up"**. Così gli account li create solo voi dal sito. (Anche se qualcuno si registrasse, senza profilo non vedrebbe nulla.)
 5. **Project Settings → API** (nelle versioni più recenti: *Data API* per l'URL e *API Keys* per la chiave): copia **Project URL** e la chiave **anon / public** (non usare mai la chiave *service_role*).
 

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Calculator, CalendarCheck, Clock, FileSignature, FolderOpen, Newspaper, Play, Radio, ScrollText, Shield, Timer, Users } from 'lucide-react'
 import { Insegna } from '../../components/Insegna'
+import { Emblema } from '../../components/Emblema'
 import { Stat } from '../../components/ui'
 import { dashboardStats, getBacheca, onDutyNow } from '../../lib/api'
 import { useApp, useAsync, useAuth } from '../../lib/app'
@@ -37,7 +38,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-notte-800 via-notte-900 to-notte-950 p-6 sm:p-8">
+      <div className="chamfer relative overflow-hidden bg-gradient-to-br from-notte-800 via-notte-900 to-notte-950 p-6 sm:p-8 [--cut:28px]">
+        <div className="absolute inset-y-0 left-0 w-[9px] bg-[linear-gradient(to_right,var(--color-arma-500)_0_3px,transparent_3px_6px,var(--color-arma-500)_6px_9px)]" />
         <img src="/img/carabinieri-logo-light.png" alt="" className="pointer-events-none absolute -right-8 -top-10 h-64 opacity-[0.06]" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
@@ -86,9 +88,9 @@ export default function Dashboard() {
         <Stat label="Ore reparto (settimana)" value={s ? oreDec(s.ore_settimana) : '—'} icon={<Clock className="h-6 w-6" />} accent="oro" />
         <div className="card p-4 sm:p-5">
           <div className="flex items-center gap-4">
-            <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border ${pct >= 100 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-arma-500/30 bg-arma-600/15 text-arma-300'}`}>
-              <Timer className="h-6 w-6" />
-            </div>
+            <Emblema size={46} tono={pct >= 100 ? 'verde' : 'arma'}>
+              <Timer className="h-5 w-5" />
+            </Emblema>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold uppercase tracking-wider text-notte-200">Le mie ore</div>
               <div className="font-display text-2xl text-white sm:text-3xl">{oreDec(mie)}</div>
@@ -109,7 +111,7 @@ export default function Dashboard() {
             <Link to="/area-riservata/candidature" className="card card-hover flex items-center gap-3 border-oro-500/30 p-4">
               <FileSignature className="h-5 w-5 text-oro-300" />
               <span className="flex-1 text-sm">
-                <b className="text-white">{s.candidature_nuove}</b> candidature in attesa di valutazione
+                <b className="text-white">{s.candidature_nuove}</b> {s.candidature_nuove === 1 ? 'candidatura' : 'candidature'} in attesa di valutazione
               </span>
               <ArrowRight className="h-4 w-4 text-notte-300" />
             </Link>
@@ -118,7 +120,7 @@ export default function Dashboard() {
             <Link to="/area-riservata/prenotazioni" className="card card-hover flex items-center gap-3 border-oro-500/30 p-4">
               <CalendarCheck className="h-5 w-5 text-oro-300" />
               <span className="flex-1 text-sm">
-                <b className="text-white">{s.prenotazioni_nuove}</b> nuove prenotazioni da gestire
+                <b className="text-white">{s.prenotazioni_nuove}</b> {s.prenotazioni_nuove === 1 ? 'nuova prenotazione' : 'nuove prenotazioni'} da gestire
               </span>
               <ArrowRight className="h-4 w-4 text-notte-300" />
             </Link>
@@ -192,7 +194,9 @@ export default function Dashboard() {
           { to: '/area-riservata/sezione/codici-radio', icon: <Shield className="h-5 w-5" />, t: 'Codici radio' },
         ].map((q) => (
           <Link key={q.to} to={q.to} className="card card-hover flex items-center gap-3 p-4">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-arma-600/20 text-arma-300">{q.icon}</span>
+            <Emblema size={38} tono="notte">
+              {q.icon}
+            </Emblema>
             <span className="flex-1 text-sm font-semibold text-white">{q.t}</span>
             <ArrowRight className="h-4 w-4 text-notte-300" />
           </Link>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Lock, Menu, MessageCircle, Phone, ShieldCheck, X } from 'lucide-react'
 import { Loghi } from './Brand'
+import { Emblema } from './Emblema'
 import { DemoBadge } from './DemoBadge'
 import { useApp, useAuth } from '../lib/app'
 
@@ -31,7 +32,9 @@ function Navbar() {
 
   const linkCls = (active: boolean) =>
     `relative px-2.5 py-2 text-[13px] font-semibold uppercase tracking-wider transition-colors ${
-      active ? 'text-white after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-arma-500' : 'text-notte-100 hover:text-white'
+      active
+        ? "text-white after:absolute after:inset-x-2.5 after:-bottom-1 after:h-[5px] after:bg-[linear-gradient(to_bottom,var(--color-arma-500)_0_2px,transparent_2px_3px,var(--color-arma-500)_3px_5px)]"
+        : 'text-notte-100 hover:text-white'
     }`
 
   return (
@@ -63,7 +66,7 @@ function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             to={profile ? '/area-riservata' : '/area-riservata/login'}
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl border border-oro-500/50 bg-gradient-to-b from-oro-500/20 to-oro-600/10 px-3.5 py-2 text-[13px] font-semibold uppercase tracking-wider text-oro-200 shadow-lg shadow-black/30 transition hover:border-oro-400 hover:text-white"
+            className="btn-outline-gold group relative overflow-hidden px-3.5 py-2 text-[13px]"
           >
             <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             {profile ? <ShieldCheck className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
@@ -80,7 +83,7 @@ function Navbar() {
           {LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="flex items-center justify-between border-b border-white/5 py-3.5 font-display text-lg uppercase tracking-wider text-slate-100">
               {l.label}
-              <span className="h-1.5 w-1.5 rounded-full bg-arma-500" />
+              <span className="doppia-banda-v h-3" />
             </Link>
           ))}
         </div>
@@ -116,9 +119,9 @@ function Footer() {
           <h3 className="mb-4 text-sm uppercase tracking-[0.2em] text-notte-200">Contatti</h3>
           <div className="space-y-3 text-sm">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-arma-600 text-white">
-                <Phone className="h-5 w-5" />
-              </span>
+              <Emblema size={40}>
+                <Phone className="h-4 w-4" />
+              </Emblema>
               <div>
                 <div className="text-xs uppercase tracking-wider text-notte-300">Emergenze in città</div>
                 <div className="font-display text-2xl text-white">{settings.numero_emergenza}</div>

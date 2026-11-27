@@ -41,6 +41,14 @@
   --color-verde-it: #0a9a4b;
   --color-rosso-it: #ce2b37;
 
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 5px;
+  --radius-3xl: 6px;
+
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-scie: scie 7s ease-in-out infinite alternate;
   --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
@@ -67,6 +75,7 @@
   }
   body {
     @apply bg-notte-950 text-slate-200 font-sans antialiased;
+    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.016) 0 1px, transparent 1px 7px);
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
@@ -83,41 +92,153 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   STILE "UNIFORME": pannelli con angoli tagliati, pulsanti tattici,
+   tag a parallelogramma, doppia banda rossa dei pantaloni dell'Arma.
+   Il bordo sulle diagonali è disegnato con un gradiente (--edge).
+------------------------------------------------------------------- */
 @utility card {
-  @apply rounded-2xl border border-white/10 bg-notte-900/70 shadow-xl shadow-black/20 backdrop-blur-sm;
+  --edge: rgb(255 255 255 / 0.11);
+  --cut: 14px;
+  border: 1px solid var(--edge);
+  background-color: rgb(9 18 38 / 0.78);
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(165deg, rgb(28 48 96 / 0.35), transparent 55%);
+  background-size: var(--cut) var(--cut), var(--cut) var(--cut), 100% 100%;
+  background-position: top right, bottom left, 0 0;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  backdrop-filter: blur(6px);
 }
 @utility card-hover {
-  @apply transition duration-300 hover:-translate-y-0.5 hover:border-oro-500/40;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s;
+  &:hover {
+    --edge: rgb(223 189 82 / 0.55);
+    transform: translateY(-3px);
+    background-color: rgb(14 26 54 / 0.85);
+  }
+}
+@utility chamfer {
+  --cut: 22px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-notte-200;
+  @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-notte-200;
 }
 @utility input {
-  @apply w-full rounded-xl border border-white/10 bg-notte-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-notte-300/60 transition focus:border-oro-400/70 focus:bg-notte-950 focus:outline-none focus:ring-2 focus:ring-oro-400/20 disabled:opacity-60;
+  @apply w-full rounded-sm border border-white/10 bg-notte-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-notte-300/60 transition focus:border-oro-400/70 focus:bg-notte-950 focus:outline-none focus:ring-2 focus:ring-oro-400/15 disabled:opacity-60;
+  box-shadow: inset 2px 0 0 transparent;
+  &:focus {
+    box-shadow: inset 3px 0 0 var(--color-arma-500);
+  }
 }
 @utility btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition select-none disabled:pointer-events-none disabled:opacity-50;
+  --bcut: 9px;
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+  clip-path: polygon(var(--bcut) 0, 100% 0, 100% calc(100% - var(--bcut)), calc(100% - var(--bcut)) 100%, 0 100%, 0 var(--bcut));
+  transition: background-color 0.2s, color 0.2s, filter 0.2s, transform 0.15s;
+  &:active {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
 }
 @utility btn-primary {
-  @apply btn bg-arma-600 text-white shadow-lg shadow-arma-900/30 hover:bg-arma-500 active:bg-arma-700;
+  @apply btn;
+  color: #fff;
+  background-image: linear-gradient(180deg, var(--color-arma-500), var(--color-arma-700));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  &:hover {
+    filter: brightness(1.15);
+  }
 }
 @utility btn-gold {
-  @apply btn bg-oro-500 text-notte-950 shadow-lg shadow-black/20 hover:bg-oro-400;
+  @apply btn;
+  color: var(--color-notte-950);
+  background-image: linear-gradient(180deg, var(--color-oro-300), var(--color-oro-500));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  &:hover {
+    filter: brightness(1.08);
+  }
 }
 @utility btn-ghost {
-  @apply btn border border-white/15 bg-white/5 text-slate-100 hover:border-white/30 hover:bg-white/10;
+  @apply btn;
+  --edge: rgb(255 255 255 / 0.22);
+  color: #eef2f7;
+  border: 1px solid var(--edge);
+  background-color: rgb(255 255 255 / 0.04);
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px));
+  background-size: var(--bcut) var(--bcut);
+  background-position: top left, bottom right;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  &:hover {
+    --edge: rgb(223 189 82 / 0.65);
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.08);
+  }
+}
+@utility btn-outline-gold {
+  @apply btn-ghost;
+  --edge: rgb(223 189 82 / 0.6);
+  color: var(--color-oro-200);
+  background-color: rgb(201 162 39 / 0.1);
+  &:hover {
+    --edge: var(--color-oro-300);
+    background-color: rgb(201 162 39 / 0.2);
+  }
 }
 @utility btn-danger {
-  @apply btn border border-arma-500/40 bg-arma-600/15 text-arma-300 hover:bg-arma-600/30 hover:text-white;
+  @apply btn-ghost;
+  --edge: rgb(212 32 60 / 0.5);
+  color: var(--color-arma-300);
+  background-color: rgb(181 20 46 / 0.14);
+  &:hover {
+    --edge: var(--color-arma-400);
+    color: #fff;
+    background-color: rgb(181 20 46 / 0.3);
+  }
 }
 @utility btn-sm {
-  @apply rounded-lg px-3 py-1.5 text-xs;
+  --bcut: 6px;
+  padding: 0.42rem 0.8rem;
+  font-size: 0.75rem;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.75rem;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 @utility table-wrap {
-  @apply overflow-x-auto rounded-2xl border border-white/10;
+  @apply overflow-x-auto border border-white/10;
+  --cut: 12px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
 }
 
 @layer components {
@@ -126,6 +247,35 @@
   }
   .banda-rossa {
     background: linear-gradient(90deg, transparent, var(--color-arma-500) 20%, var(--color-arma-500) 80%, transparent);
+  }
+  /* doppia banda rossa (come sui pantaloni dell'uniforme) */
+  .doppia-banda {
+    height: 8px;
+    width: 76px;
+    background: linear-gradient(to bottom, var(--color-arma-500) 0 3px, transparent 3px 5px, var(--color-arma-500) 5px 8px);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .doppia-banda-v {
+    width: 8px;
+    height: 22px;
+    background: linear-gradient(to right, var(--color-arma-500) 0 3px, transparent 3px 5px, var(--color-arma-500) 5px 8px);
+  }
+  .numero-sezione {
+    font-family: var(--font-display);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.1);
+    user-select: none;
+    pointer-events: none;
+  }
+  .conta-sezione {
+    counter-increment: sezione;
+  }
+  .numero-auto::before {
+    content: counter(sezione, decimal-leading-zero);
+  }
+  .tab-on {
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
   .tbl {
     @apply w-full text-left text-sm;
@@ -155,7 +305,10 @@
   }
   .prose-rsrp h3::before {
     content: '';
-    @apply inline-block h-4 w-1 rounded bg-arma-500;
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: linear-gradient(to right, var(--color-arma-500) 0 3px, transparent 3px 5px, var(--color-arma-500) 5px 8px);
   }
   .prose-rsrp h4 {
     @apply mt-6 text-base text-white;

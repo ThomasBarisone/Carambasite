@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, Copy, FileSearch, Gamepad2, Lock, Send, UserRound } from 'lucide-react'
 import { PageHero } from '../../components/Brand'
+import { Emblema } from '../../components/Emblema'
 import { Field, useUi } from '../../components/ui'
 import { applicationStatus, submitApplication } from '../../lib/api'
 import { useApp } from '../../lib/app'
@@ -26,7 +27,7 @@ function Sezione({ icon, title, sub, children }: { icon: React.ReactNode; title:
     <fieldset className="card p-6 sm:p-8">
       <legend className="sr-only">{title}</legend>
       <div className="mb-6 flex items-center gap-3">
-        <div className="grid h-11 w-11 place-items-center rounded-xl bg-arma-600 text-white">{icon}</div>
+        <Emblema size={44}>{icon}</Emblema>
         <div>
           <h2 className="text-xl uppercase">{title}</h2>
           <p className="text-xs text-notte-300">{sub}</p>

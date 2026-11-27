@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { BookMarked, ExternalLink, Pencil } from 'lucide-react'
 import { Icon } from '../../components/Icon'
+import { Emblema } from '../../components/Emblema'
 import { AreaTitle, ErrorBox, Loading } from '../../components/ui'
 import { getSections } from '../../lib/api'
 import { useAsync, useAuth } from '../../lib/app'
@@ -30,9 +31,9 @@ export default function FormazioneAdmin() {
           {(data ?? []).map((s, i) => (
             <Link key={s.id} to={`/area-riservata/sezione/${s.slug}`} className="card card-hover flex items-center gap-4 p-4">
               <span className="font-display text-sm text-notte-300">{String(i + 1).padStart(2, '0')}</span>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-arma-600/20 text-arma-300">
-                <Icon name={s.icona} />
-              </span>
+              <Emblema size={38} tono="notte">
+                <Icon name={s.icona} className="h-4 w-4" />
+              </Emblema>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-white">{s.titolo}</div>
                 <div className="text-xs text-notte-300">Aggiornato {dataOra(s.updated_at)}</div>

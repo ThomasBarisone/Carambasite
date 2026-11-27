@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
 import { PageHero } from '../../components/Brand'
 import { Icon } from '../../components/Icon'
+import { Emblema } from '../../components/Emblema'
 import { Markdown } from '../../components/Markdown'
 import { ErrorBox, Loading } from '../../components/ui'
 import { getSections } from '../../lib/api'
@@ -58,17 +59,20 @@ export default function Materiale() {
             <div className="min-w-0 space-y-8">
               <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
                 {capitoli.map((c) => (
-                  <a key={c.id} href={`#${c.slug}`} className="chip shrink-0 border border-white/15 py-1.5 text-notte-100">
+                  <a key={c.id} href={`#${c.slug}`} className="chip shrink-0 bg-white/10 py-1.5 text-notte-100">
                     {c.titolo}
                   </a>
                 ))}
               </div>
               {capitoli.map((c, i) => (
                 <article key={c.id} id={c.slug} className="card scroll-mt-24 overflow-hidden">
-                  <header className="flex items-center gap-4 border-b border-white/10 bg-gradient-to-r from-arma-600/15 to-transparent px-6 py-5 sm:px-8">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-arma-600 text-white shadow-lg shadow-arma-900/30">
-                      <Icon name={c.icona} className="h-6 w-6" />
-                    </div>
+                  <header className="relative flex items-center gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-r from-arma-600/15 to-transparent px-6 py-5 sm:px-8">
+                    <span aria-hidden className="numero-sezione absolute -bottom-4 right-24 hidden text-[96px] sm:block">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <Emblema size={50} stitched>
+                      <Icon name={c.icona} className="h-5 w-5" />
+                    </Emblema>
                     <div className="min-w-0 flex-1">
                       <div className="font-display text-xs tracking-[0.25em] text-oro-300">CAPITOLO {String(i + 1).padStart(2, '0')}</div>
                       <h2 className="text-2xl uppercase sm:text-3xl">{c.titolo}</h2>

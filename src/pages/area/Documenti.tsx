@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Download, FileText, FolderOpen, Globe, Lock, Trash2, Upload } from 'lucide-react'
+import { Emblema } from '../../components/Emblema'
 import { AreaTitle, Empty, ErrorBox, Field, Loading, Modal, Tabs, useUi } from '../../components/ui'
 import { deleteDocument, documentUrl, getDocuments, uploadDocument } from '../../lib/api'
 import { useAsync, useAuth } from '../../lib/app'
@@ -88,9 +89,9 @@ export default function Documenti() {
           {docs.map((d) => (
             <div key={d.id} className="card card-hover flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-arma-600/20 text-arma-300">
-                  <FileText className="h-6 w-6" />
-                </div>
+                <Emblema size={42}>
+                  <FileText className="h-5 w-5" />
+                </Emblema>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-white">{d.titolo}</div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-notte-300">

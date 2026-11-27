@@ -49,7 +49,12 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: str
       <ScieTricolori className="absolute inset-0 h-full w-full opacity-50" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,32,60,0.12),transparent_60%)]" />
       <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-32 lg:px-8">
-        {eyebrow && <div className="mb-3 animate-fade-up font-serif text-xs tracking-[0.3em] text-oro-300 uppercase">{eyebrow}</div>}
+        {eyebrow && (
+          <div className="mb-3 flex animate-fade-up items-center gap-3">
+            <span className="doppia-banda-v" />
+            <span className="font-serif text-xs tracking-[0.3em] text-oro-300 uppercase">{eyebrow}</span>
+          </div>
+        )}
         <h1 className="animate-fade-up text-4xl uppercase sm:text-5xl md:text-6xl" style={{ animationDelay: '80ms' }}>
           {title}
         </h1>
@@ -58,7 +63,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: str
             {subtitle}
           </p>
         )}
-        <div className="banda-rossa mt-6 h-[3px] w-40 rounded" />
+        <div className="doppia-banda mt-6" />
         {children}
       </div>
     </section>

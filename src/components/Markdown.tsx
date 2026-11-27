@@ -7,6 +7,7 @@ import { documentUrl, getDocuments, uploadImage } from '../lib/api'
 import { bytes, dataBreve } from '../lib/format'
 import { LIVELLI, type Documento } from '../lib/types'
 import { Insegna } from './Insegna'
+import { Emblema } from './Emblema'
 import { Spinner, useUi } from './ui'
 
 function textOf(children: ReactNode): string {
@@ -65,9 +66,9 @@ export function DocumentiList({ categoria }: { categoria: string }) {
     <div className="not-prose grid gap-3 sm:grid-cols-2">
       {docs.map((d) => (
         <button key={d.id} onClick={() => apri(d)} className="card card-hover flex items-center gap-3 p-4 text-left">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-arma-600/20 text-arma-300">
-            <FileDown className="h-5 w-5" />
-          </div>
+          <Emblema size={40} tono="notte">
+            <FileDown className="h-4 w-4" />
+          </Emblema>
           <div className="min-w-0">
             <div className="truncate font-semibold text-white">{d.titolo}</div>
             <div className="text-xs text-notte-300">
