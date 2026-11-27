@@ -77,7 +77,7 @@ function Dettaglio({ c, vals, onClose, onChanged }: { c: Candidatura; vals: Valu
       wide
       footer={
         <>
-          {perms.admin && (
+          {perms.generale && (
             <button
               className="btn-danger mr-auto"
               onClick={async () => {

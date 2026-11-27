@@ -21,11 +21,12 @@ Sito ufficiale della fazione **Carabinieri** del server roleplay **Roma Sovrana 
 ### Area Riservata — cosa vede ogni livello
 | Livello | Gradi | In più rispetto al livello sotto |
 |---|---|---|
-| **1 · Carabinieri** | da Allievo Carabiniere ad App. Scelto Q.S. | Dashboard con **contatori**, **Prendi servizio** sul canale **COMANDO** (desk) o su una **PMZ** e conteggio ore settimanali, radio, codici, regolamento, direttive, dove trovare le cose, armeria, autoparco, documenti, **calcolatore sanzioni**, **verbali**, tesserino, bacheca, rubrica |
-| **2 · Brigadieri** | da Vice Brigadiere ad Allievo Maresciallo | **Controllo del personale** (ore, servizio), **candidature** (voto e note), **prenotazioni**, manuale graduati |
-| **3 · Ispettori** | da Maresciallo a Luogotenente C.S. | **Richiami ed encomi** (dai Marescialli in su), chiusura d'ufficio dei servizi, gestione **ricercati** |
-| **4 · Ufficiali** | da Sottotenente a Colonnello | Accetta/respinge candidature e **Arruola**, **crea account** e promuove (fino al grado sotto il proprio), modifica **listini, sezioni, comunicati, sito**, **carica documenti** |
-| **5 · Generali** | Gen. di Brigata, Gen. di Divisione, Comandante Generale | Sospende, espelle e **cancella** account, nomina gli **Editor**, gestisce **gradi, canali di servizio (COMANDO e PMZ), sezioni** (anche nuove), **impostazioni** (bando, ore minime, Discord), **registro attività**, **statistiche** |
+| **1 · Carabinieri** | da Allievo Carabiniere ad App. Scelto Q.S. | Dashboard con **contatori**, **Prendi servizio** sul canale **COMANDO** (desk) o su una **PMZ** e conteggio ore settimanali, sezioni (regolamento, direttive, radio, codici, dove trovare le cose, armeria, autoparco), documenti, **calcolatore sanzioni**, **verbali**, bacheca, rubrica. Il **tesserino** da Carabiniere in su (l'Allievo non ha ancora la matricola) |
+| **2 · Brigadieri** | da Vice Brigadiere ad Allievo Maresciallo | Tutto il menu **Comando**: **personale** (ore, servizio), **candidature** (voto e note), **prenotazioni**, **ricercati**; manuale graduati |
+| **3 · Ispettori** | da Maresciallo a Luogotenente C.S. | **Richiami ed encomi** (dai Marescialli in su), chiusura d'ufficio dei servizi |
+| **4 · Ufficiali** | da Sottotenente a Colonnello | Accetta/respinge candidature e **Arruola**, **crea account** e promuove (fino al grado sotto il proprio), menu **Contenuti** (listini, comunicati, sito, materiale formativo), modifica le sezioni, **carica documenti**. Il **Colonnello** (grado più alto degli Ufficiali) vede anche il menu **Amministrazione** |
+| **Amministrazione** | dal Colonnello in su | **Gradi** (nomi e insegne), **canali di servizio (COMANDO e PMZ)**, **sezioni** (anche nuove), **impostazioni** (bando, ore minime, Discord), **registro attività**, **statistiche** |
+| **5 · Generali** | Gen. di Brigata, Gen. di Divisione, Comandante Generale | Tutto il resto: sospende, espelle e **cancella** account, nomina gli **Editor**, aggiunge/elimina gradi e ne cambia livello e ordine |
 
 - **Editor**: un militare di qualsiasi grado che un Generale autorizza a modificare i contenuti e caricare documenti (senza poter toccare gli account).
 - Regola generale: **nessuno può modificare un militare di grado uguale o superiore al proprio**.
@@ -104,7 +105,7 @@ Ad ogni nuova candidatura o prenotazione arriverà un messaggio nel canale.
 
 **Il sito è lento dopo giorni di inattività.** Il piano gratuito di Supabase mette in pausa il progetto dopo 7 giorni senza visite: basta riattivarlo dalla dashboard di Supabase.
 
-**Come cambio i gradi, le PMZ o aggiungo una sezione?** Da Generale: *Amministrazione → Gradi / Unità PMZ / Sezioni*. Per le sezioni scegli chi può vederle (es. "Ufficiali in su").
+**Come cambio i gradi, le PMZ o aggiungo una sezione?** Dal Colonnello in su: *Amministrazione → Gradi / Unità PMZ / Sezioni*. Per le sezioni scegli chi può vederle (es. "Ufficiali in su").
 
 **Come modifico i testi?** Ogni sezione e ogni capitolo del materiale formativo ha il pulsante **Modifica** (formato Markdown con anteprima). Codici speciali: `{{gradi}}` mostra le controspalline, `{{documenti:materiale}}` elenca i PDF di una categoria.
 
@@ -116,7 +117,7 @@ Ad ogni nuova candidatura o prenotazione arriverà un messaggio nel canale.
 src/
   pages/public/     pagine del sito pubblico
   pages/area/       area riservata
-  pages/admin/      pagine dei Generali
+  pages/admin/      pagine dell'Amministrazione (dal Colonnello in su)
   components/       grafica condivisa (insegne di grado, markdown, grafici…)
   lib/              dati: Supabase, modalità anteprima, permessi
   data/             dati iniziali (gradi, PMZ, listini, testi)

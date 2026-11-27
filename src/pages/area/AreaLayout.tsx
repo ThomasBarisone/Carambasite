@@ -78,7 +78,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Loghi size={34} />
         </Link>
       </div>
-      <Link to={`${base}/tesserino`} className="card card-hover mx-3 mb-4 flex items-center gap-3 p-3 [--cut:12px]">
+      <Link to={perms.tesserino ? `${base}/tesserino` : base} className="card card-hover mx-3 mb-4 flex items-center gap-3 p-3 [--cut:12px]">
         <div className="relative grid h-14 w-10 shrink-0 place-items-center">
           <Insegna code={rank?.insegna ?? 'plain'} size={54} title={rank?.nome} />
         </div>
@@ -107,7 +107,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           items={[
             { to: base, label: 'Dashboard', icon: <LayoutDashboard className={ic} />, end: true },
             { to: `${base}/servizio`, label: 'Le mie ore', icon: <History className={ic} /> },
-            { to: `${base}/tesserino`, label: 'Tesserino', icon: <IdCard className={ic} /> },
+            ...(perms.tesserino ? [{ to: `${base}/tesserino`, label: 'Tesserino', icon: <IdCard className={ic} /> }] : []),
             { to: `${base}/bacheca`, label: 'Bacheca', icon: <Newspaper className={ic} /> },
             { to: `${base}/rubrica`, label: 'Rubrica', icon: <Contact className={ic} /> },
           ]}

@@ -5,6 +5,7 @@ import { Bold, Eye, Heading2, Heading3, ImagePlus, Italic, List, ListOrdered, Pe
 import { useApp } from '../lib/app'
 import { uploadImage } from '../lib/api'
 import { LIVELLI } from '../lib/types'
+import { CATEGORIE_DOCUMENTI } from '../data/seed'
 import { Insegna } from './Insegna'
 import { DocumentiList } from './DocumentiList'
 import { Spinner, useUi } from './ui'
@@ -182,7 +183,7 @@ export function MarkdownEditor({ value, onChange, minRows = 16 }: { value: strin
       )}
       <div className="border-t border-white/10 px-4 py-2 text-[11px] text-notte-300">
         Formato Markdown · codici speciali: <code className="text-oro-300">{'{{gradi}}'}</code> mostra le controspalline,{' '}
-        <code className="text-oro-300">{'{{documenti:materiale}}'}</code> elenca i PDF di una categoria ({LIVELLI.length} livelli di accesso disponibili)
+        <code className="text-oro-300">{'{{documenti:regolamento}}'}</code> mostra i documenti caricati in una categoria ({CATEGORIE_DOCUMENTI.map((c) => c.id).join(', ')})
       </div>
     </div>
   )

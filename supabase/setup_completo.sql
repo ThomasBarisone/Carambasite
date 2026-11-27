@@ -269,6 +269,13 @@ language sql stable security definer set search_path = public as $$
   select public.my_level() >= 4 or public.is_editor()
 $$;
 
+-- Amministrazione: dal grado più alto degli Ufficiali (Colonnello) in su
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.my_level() >= 5
+      or (public.my_level() = 4 and public.my_rank_order() >= (select coalesce(max(ordine), 2147483647) from ranks where livello = 4))
+$$;
+
 create or replace function public.my_name() returns text
 language sql stable security definer set search_path = public as $$
   select r.abbr || ' ' || p.nome || ' ' || p.cognome
@@ -589,8 +596,8 @@ end $$;
 create or replace function public.sections_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.my_level() < 5 and (new.slug <> old.slug or new.area <> old.area or new.livello_min <> old.livello_min) then
-    raise exception 'Solo i Generali possono cambiare indirizzo o visibilità di una sezione';
+  if auth.uid() is not null and not public.is_admin() and (new.slug <> old.slug or new.area <> old.area or new.livello_min <> old.livello_min) then
+    raise exception 'Solo l''Amministrazione (dal Colonnello in su) può cambiare indirizzo o visibilità di una sezione';
   end if;
   new.updated_at := now();
   new.updated_by := auth.uid();
@@ -598,6 +605,24 @@ begin
 end $$;
 drop trigger if exists sections_guard on public.sections;
 create trigger sections_guard before update on public.sections for each row execute function public.sections_guard();
+
+-- Gradi: l'Amministrazione cambia nomi e insegne; aggiungere/eliminare gradi o cambiarne livello e ordine spetta ai Generali
+create or replace function public.ranks_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.my_level() >= 5 then
+    return coalesce(new, old);
+  end if;
+  if tg_op <> 'UPDATE' then
+    raise exception 'Solo i Generali possono aggiungere o eliminare gradi';
+  end if;
+  if new.id <> old.id or new.livello <> old.livello or new.ordine <> old.ordine then
+    raise exception 'Solo i Generali possono cambiare livello o ordine di un grado';
+  end if;
+  return new;
+end $$;
+drop trigger if exists ranks_guard on public.ranks;
+create trigger ranks_guard before insert or update or delete on public.ranks for each row execute function public.ranks_guard();
 
 create or replace function public.candidature_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -683,13 +708,13 @@ begin
   end loop;
 end $$;
 
--- Gradi: tutti leggono (serve per la gerarchia pubblica), solo i Generali modificano
+-- Gradi: tutti leggono (serve per la gerarchia pubblica), l'Amministrazione modifica (vedi ranks_guard)
 create policy rsrp_ranks_select on public.ranks for select using (true);
-create policy rsrp_ranks_write on public.ranks for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+create policy rsrp_ranks_write on public.ranks for all using (public.is_admin()) with check (public.is_admin());
 
 -- Unità PMZ
 create policy rsrp_units_select on public.units for select using (public.my_level() >= 1);
-create policy rsrp_units_write on public.units for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+create policy rsrp_units_write on public.units for all using (public.is_admin()) with check (public.is_admin());
 
 -- Profili: li vedono i militari attivi (e ognuno vede il proprio). Scrittura solo via funzioni.
 create policy rsrp_profiles_select on public.profiles for select using (public.my_level() >= 1 or id = auth.uid());
@@ -699,9 +724,9 @@ create policy rsrp_service_select on public.service_sessions for select using (u
 
 -- Sezioni
 create policy rsrp_sections_select on public.sections for select using (area <> 'riservata' or public.my_level() >= livello_min);
-create policy rsrp_sections_insert on public.sections for insert with check (public.my_level() >= 5);
+create policy rsrp_sections_insert on public.sections for insert with check (public.is_admin());
 create policy rsrp_sections_update on public.sections for update using (public.can_edit_content()) with check (public.can_edit_content());
-create policy rsrp_sections_delete on public.sections for delete using (public.my_level() >= 5);
+create policy rsrp_sections_delete on public.sections for delete using (public.is_admin());
 
 -- Listini: pubblici, li modificano Ufficiali, Generali ed Editor
 create policy rsrp_listino_select on public.listino_items for select using (true);
@@ -745,19 +770,19 @@ create policy rsrp_verb_insert on public.verbali for insert with check (public.m
 create policy rsrp_verb_update on public.verbali for update using (autore_id = auth.uid() or public.my_level() >= 3) with check (public.my_level() >= 1);
 create policy rsrp_verb_delete on public.verbali for delete using (public.my_level() >= 4);
 
--- Ricercati: lista pubblica, gestita dagli Ispettori in su
+-- Ricercati: lista pubblica, gestita dai Brigadieri in su (menu Comando)
 create policy rsrp_ric_select on public.ricercati for select using (true);
-create policy rsrp_ric_write on public.ricercati for all using (public.my_level() >= 3) with check (public.my_level() >= 3);
+create policy rsrp_ric_write on public.ricercati for all using (public.my_level() >= 2) with check (public.my_level() >= 2);
 
 -- Impostazioni del sito
 create policy rsrp_set_select on public.settings for select using (true);
 create policy rsrp_set_write on public.settings for all
-  using (public.my_level() >= 5 or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')))
-  with check (public.my_level() >= 5 or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')));
-create policy rsrp_secret_all on public.secret_settings for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+  using (public.is_admin() or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')))
+  with check (public.is_admin() or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')));
+create policy rsrp_secret_all on public.secret_settings for all using (public.is_admin()) with check (public.is_admin());
 
--- Registro attività: solo Generali
-create policy rsrp_log_select on public.audit_log for select using (public.my_level() >= 5);
+-- Registro attività: Amministrazione (dal Colonnello in su)
+create policy rsrp_log_select on public.audit_log for select using (public.is_admin());
 
 -- Permessi di base per le API di Supabase (le regole RLS qui sopra decidono cosa si può davvero fare)
 grant usage on schema public to anon, authenticated;
@@ -1077,115 +1102,13 @@ Per scandire targhe e nomi si usa l''alfabeto fonetico:
   ('documenti-formativi', 'Documenti da scaricare', 'file-down', 'formazione', 0, 'Qui trovi i PDF del materiale formativo caricati dal Comando.
 
 {{documenti:materiale}}', 100),
-  ('regolamento-interno', 'Regolamento interno', 'book-open', 'riservata', 1, '### 1. Comportamento
-1.1 Ogni militare rappresenta l''Arma: in servizio si mantiene un comportamento **serio, rispettoso e professionale**.
-1.2 È vietato l''uso della divisa e dei mezzi di servizio per scopi personali.
-1.3 Il rispetto della **catena di comando** è obbligatorio: gli ordini si eseguono, eventuali contestazioni si fanno dopo, in privato.
-
-### 2. Servizio
-2.1 Il servizio inizia **solo** dopo aver premuto *Prendi servizio* nell''area riservata e scelto la propria PMZ.
-2.2 A fine turno è obbligatorio **chiudere il servizio**. I servizi dimenticati aperti vengono chiusi d''ufficio e possono comportare un richiamo.
-2.3 Ogni militare deve garantire il **monte ore minimo settimanale** stabilito dal Comando.
-
-### 3. Divisa ed equipaggiamento
-3.1 In servizio si indossa sempre la divisa prevista per il proprio reparto.
-3.2 L''equipaggiamento si ritira e si riconsegna in **armeria**.
-
-### 4. Provvedimenti disciplinari
-4.1 I **richiami** possono essere assegnati dai Marescialli in su.
-4.2 Tre richiami in 30 giorni comportano la valutazione della posizione da parte degli Ufficiali.
-4.3 Gli **encomi** premiano i militari che si distinguono in servizio.
-
-*Il testo è un modello: il Comando può modificarlo con il pulsante "Modifica".*', 10),
-  ('direttive', 'Direttive del Comando', 'scroll-text', 'riservata', 1, '### Direttiva n. 1 — Controlli stradali
-Durante i controlli stradali la pattuglia deve essere composta da **almeno due militari**. Il capopattuglia è il più alto in grado.
-
-### Direttiva n. 2 — Uso delle armi
-L''arma d''ordinanza si estrae solo in presenza di un **pericolo concreto**. Ogni utilizzo dell''arma va riportato nel verbale.
-
-### Direttiva n. 3 — Arresti
-Ogni arresto deve essere registrato con un **verbale** nell''area riservata entro la fine del turno.
-
-### Direttiva n. 4 — Rapporti con le altre forze
-In caso di operazioni congiunte con Polizia di Stato o Guardia di Finanza si coordina il militare più alto in grado presente.
-
-I PDF ufficiali delle direttive si trovano in **Documenti → Direttive**.', 20),
-  ('radio', 'Radio e frequenze', 'radio', 'riservata', 1, '| Canale | Uso |
-|---|---|
-| **1** | Centrale Operativa — comunicazioni generali |
-| **2** | Pattuglie PMZ — coordinamento sul territorio |
-| **3** | Operazioni e servizi speciali |
-| **4** | Interforze (Polizia di Stato, Guardia di Finanza) |
-| **5** | Emergenze sanitarie e Vigili del Fuoco |
-
-### Regole
-- In servizio la radio va **sempre accesa** sul canale 1 o 2.
-- Il canale 3 si usa solo su disposizione di un superiore.
-- Non diffondere le frequenze all''esterno della fazione.', 30),
-  ('codici-radio', 'Codici radio', 'hash', 'riservata', 1, '### Codici di priorità
-| Codice | Significato |
-|---|---|
-| **Codice 1** | Intervento non urgente, senza sirena |
-| **Codice 2** | Intervento urgente, lampeggianti accesi |
-| **Codice 3** | Emergenza: lampeggianti e sirena |
-
-### Codici 10
-| Codice | Significato |
-|---|---|
-| 10-4 | Ricevuto |
-| 10-6 | Occupato |
-| 10-7 | Fuori servizio |
-| 10-8 | In servizio / disponibile |
-| 10-9 | Ripetere |
-| 10-15 | Soggetto in custodia |
-| 10-20 | Posizione |
-| 10-32 | Soggetto armato |
-| 10-38 | Controllo veicolo |
-| 10-50 | Incidente stradale |
-| 10-71 | Richiesta supporto |
-| 10-80 | Inseguimento in corso |
-| 10-99 | Militare in pericolo — tutte le unità |', 40),
-  ('dove-trovare', 'Dove trovare le cose', 'map-pin', 'riservata', 1, '| Luogo | Cosa trovi |
-|---|---|
-| **Caserma — Comando Provinciale** | Spogliatoio, armeria, celle, sala interrogatori |
-| **Armeria** | Ritiro e riconsegna armi ed equipaggiamento |
-| **Autoparco** | Ritiro dei veicoli di servizio |
-| **Deposito sequestri** | Veicoli e oggetti sotto sequestro |
-| **Ospedale** | Accompagnamento feriti e arrestati da medicare |
-| **Tribunale** | Udienze e consegna atti |
-
-*Aggiungi qui le coordinate o le foto della mappa del server con il pulsante "Modifica".*', 50),
-  ('armeria', 'Armeria', 'crosshair', 'riservata', 1, '| Equipaggiamento | Grado minimo | Note |
-|---|---|---|
-| Manette, torcia, radio | Allievo Carabiniere | Dotazione base |
-| Manganello | Carabiniere | Strumento non letale |
-| Taser | Carabiniere Scelto | Da usare prima dell''arma da fuoco |
-| Pistola d''ordinanza (Beretta 92FS) | Carabiniere | Arma di servizio standard |
-| Fucile a pompa | Brigadiere | Solo su autorizzazione |
-| Carabina (Beretta ARX160) | Maresciallo | Operazioni ad alto rischio |
-
-### Come funziona
-1. Ritira l''equipaggiamento in armeria **a inizio turno**.
-2. Verifica che le munizioni siano complete.
-3. A fine turno **riconsegna tutto**: non si esce dalla caserma con le armi fuori servizio.
-
-### Uso
-Ogni arma si usa secondo il principio dell''**uso progressivo della forza** (vedi Materiale formativo → Procedure operative).', 60),
-  ('autoparco', 'Autoparco', 'car', 'riservata', 1, '| Veicolo | Uso | Grado minimo |
-|---|---|---|
-| **Alfa Romeo Giulia** (gazzella) | Pattuglia Radiomobile | Carabiniere |
-| **Alfa Romeo Tonale** | Pattuglia Radiomobile | Carabiniere |
-| **Fiat Grande Punto** | Servizi di Stazione | Allievo Carabiniere |
-| **Jeep Renegade** | Pattuglia territorio | Carabiniere Scelto |
-| **Land Rover Defender** | Fuoristrada / operazioni | Brigadiere |
-| **BMW R1250 RT** | Moto — controlli stradali | Appuntato |
-| **Fiat Ducato** | Trasporto detenuti | Brigadiere |
-| **Auto civetta** | Servizi in borghese | Maresciallo |
-
-### Regole
-- Lampeggianti e sirena solo per **Codice 2 e 3**.
-- Il veicolo va **riconsegnato all''autoparco** a fine turno.
-- Danni ai mezzi vanno segnalati al superiore.', 70),
+  ('regolamento-interno', 'Regolamento interno', 'book-open', 'riservata', 1, '{{documenti:regolamento}}', 10),
+  ('direttive', 'Direttive del Comando', 'scroll-text', 'riservata', 1, '{{documenti:direttive}}', 20),
+  ('radio', 'Radio e frequenze', 'radio', 'riservata', 1, 'Ancora nessuna informazione.', 30),
+  ('codici-radio', 'Codici radio', 'hash', 'riservata', 1, 'Ancora nessuna informazione.', 40),
+  ('dove-trovare', 'Dove trovare le cose', 'map-pin', 'riservata', 1, 'Ancora nessuna informazione.', 50),
+  ('armeria', 'Armeria', 'crosshair', 'riservata', 1, 'Ancora nessuna informazione.', 60),
+  ('autoparco', 'Autoparco', 'car', 'riservata', 1, 'Ancora nessuna informazione.', 70),
   ('manuale-graduati', 'Manuale per i graduati', 'clipboard-list', 'riservata', 2, '*Sezione visibile dai Brigadieri in su.*
 
 ### Controllo del personale

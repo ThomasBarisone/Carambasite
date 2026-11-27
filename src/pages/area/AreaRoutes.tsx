@@ -33,7 +33,7 @@ export default function AreaRoutes() {
       <Route element={<AreaLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="servizio" element={<MieOre />} />
-        <Route path="tesserino" element={<Tesserino />} />
+        <Route path="tesserino" element={<Guard allow={perms.tesserino}><Tesserino /></Guard>} />
         <Route path="bacheca" element={<Bacheca />} />
         <Route path="rubrica" element={<Rubrica />} />
         <Route path="calcolatore" element={<Calcolatore />} />

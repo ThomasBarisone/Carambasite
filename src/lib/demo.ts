@@ -20,7 +20,7 @@ interface DemoDB {
   seq: { matricola: number; verbale: number }
 }
 
-const DB_KEY = 'rsrp_demo_db_v3'
+const DB_KEY = 'rsrp_demo_db_v4'
 const SESSION_KEY = 'rsrp_demo_session'
 const FILES_KEY = 'rsrp_demo_files'
 export const DEMO_PASSWORD = 'demo1234'
@@ -82,6 +82,7 @@ function seed(): DemoDB {
   const people: [string, string, string, string][] = [
     ['comandante@demo.it', 'Marco', 'Valerio', 'comandante-generale'],
     ['generale@demo.it', 'Giulia', 'Ferraro', 'generale-brigata'],
+    ['colonnello@demo.it', 'Stefano', 'Moretti', 'colonnello'],
     ['ufficiale@demo.it', 'Alessandro', 'Conti', 'capitano'],
     ['', 'Francesca', 'Galli', 'tenente'],
     ['ispettore@demo.it', 'Roberto', 'Marino', 'maresciallo'],
@@ -91,7 +92,7 @@ function seed(): DemoDB {
     ['carabiniere@demo.it', 'Luca', 'Romano', 'carabiniere'],
     ['', 'Elena', 'Colombo', 'appuntato'],
     ['', 'Simone', 'Bruno', 'carabiniere-scelto'],
-    ['', 'Chiara', 'De Luca', 'allievo-carabiniere'],
+    ['allievo@demo.it', 'Chiara', 'De Luca', 'allievo-carabiniere'],
   ]
   const auth: DemoAuth[] = []
   let matricola = 1001
@@ -266,6 +267,13 @@ export function createDemoAdapter(): Adapter {
   }
   const isEditor = () => !!me()?.is_editor && me()?.stato === 'attivo'
   const canEdit = () => level() >= 4 || isEditor()
+  // Amministrazione: dal grado più alto degli Ufficiali in su (come is_admin() nel database)
+  const isAdmin = () => {
+    const l = level()
+    if (l >= 5) return true
+    const top = Math.max(0, ...T('ranks').filter((r) => r.livello === 4).map((r) => r.ordine))
+    return l === 4 && top > 0 && myOrder() >= top
+  }
   const myName = () => {
     const p = me()
     return p ? `${rankOf(p.rank_id)?.abbr ?? ''} ${p.nome} ${p.cognome}` : 'Sistema'
@@ -296,7 +304,7 @@ export function createDemoAdapter(): Adapter {
       case 'comunicati': return r.pubblico || l >= 1
       case 'verbali': return l >= 1
       case 'secret_settings':
-      case 'audit_log': return l >= 5
+      case 'audit_log': return isAdmin()
       default: return true
     }
   }
@@ -306,15 +314,19 @@ export function createDemoAdapter(): Adapter {
     const ok = (() => {
       switch (table) {
         case 'ranks':
+          if (!isAdmin()) return false
+          if (l < 5 && (op !== 'update' || old?.livello !== r.livello || old?.ordine !== r.ordine || old?.id !== r.id))
+            deny('Solo i Generali possono aggiungere o eliminare gradi o cambiarne livello e ordine')
+          return true
         case 'units':
-        case 'secret_settings': return l >= 5
+        case 'secret_settings': return isAdmin()
         case 'sections':
           if (op === 'update') {
-            if (old && (old.slug !== r.slug || old.area !== r.area || old.livello_min !== r.livello_min) && l < 5)
-              deny('Solo i Generali possono cambiare indirizzo o visibilità di una sezione')
+            if (old && (old.slug !== r.slug || old.area !== r.area || old.livello_min !== r.livello_min) && !isAdmin())
+              deny("Solo l'Amministrazione può cambiare indirizzo o visibilità di una sezione")
             return canEdit()
           }
-          return l >= 5
+          return isAdmin()
         case 'listino_items':
         case 'documents': return canEdit()
         case 'candidature':
@@ -343,8 +355,8 @@ export function createDemoAdapter(): Adapter {
           if (op === 'insert') return l >= 1 && r.autore_id === session
           if (op === 'update') return old?.autore_id === session || l >= 3
           return l >= 4
-        case 'ricercati': return l >= 3
-        case 'settings': return l >= 5 || (canEdit() && CONTENT_SETTING_KEYS.includes(r.key))
+        case 'ricercati': return l >= 2
+        case 'settings': return isAdmin() || (canEdit() && CONTENT_SETTING_KEYS.includes(r.key))
         default: return false
       }
     })()

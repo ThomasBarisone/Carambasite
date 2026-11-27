@@ -68,7 +68,7 @@ export default function Impostazioni() {
           <BellRing className="h-5 w-5 text-oro-300" /> Notifiche Discord
         </h2>
         <p className="text-sm text-notte-200">
-          Incolla l'URL di un webhook di un canale Discord (Impostazioni canale → Integrazioni → Webhook). Ad ogni nuova candidatura o prenotazione arriverà un messaggio. È visibile solo ai Generali.
+          Incolla l'URL di un webhook di un canale Discord (Impostazioni canale → Integrazioni → Webhook). Ad ogni nuova candidatura o prenotazione arriverà un messaggio. È visibile solo a chi accede all'Amministrazione (dal Colonnello in su).
         </p>
         <Field label="URL webhook">
           <input className="input font-mono text-xs" value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://discord.com/api/webhooks/…" />

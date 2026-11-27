@@ -34,7 +34,7 @@ export default function RicercatiAdmin() {
     <div>
       <AreaTitle
         title="Ricercati"
-        subtitle="Gestione della lista pubblica dei ricercati (dagli Ispettori in su)."
+        subtitle="Gestione della lista pubblica dei ricercati (dai Brigadieri in su)."
         icon={<UserSearch className="h-5 w-5" />}
         actions={
           <button className="btn-primary" onClick={() => setF({ ...vuoto })}>

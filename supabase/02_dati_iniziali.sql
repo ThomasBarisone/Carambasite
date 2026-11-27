@@ -240,115 +240,13 @@ Per scandire targhe e nomi si usa l''alfabeto fonetico:
   ('documenti-formativi', 'Documenti da scaricare', 'file-down', 'formazione', 0, 'Qui trovi i PDF del materiale formativo caricati dal Comando.
 
 {{documenti:materiale}}', 100),
-  ('regolamento-interno', 'Regolamento interno', 'book-open', 'riservata', 1, '### 1. Comportamento
-1.1 Ogni militare rappresenta l''Arma: in servizio si mantiene un comportamento **serio, rispettoso e professionale**.
-1.2 È vietato l''uso della divisa e dei mezzi di servizio per scopi personali.
-1.3 Il rispetto della **catena di comando** è obbligatorio: gli ordini si eseguono, eventuali contestazioni si fanno dopo, in privato.
-
-### 2. Servizio
-2.1 Il servizio inizia **solo** dopo aver premuto *Prendi servizio* nell''area riservata e scelto la propria PMZ.
-2.2 A fine turno è obbligatorio **chiudere il servizio**. I servizi dimenticati aperti vengono chiusi d''ufficio e possono comportare un richiamo.
-2.3 Ogni militare deve garantire il **monte ore minimo settimanale** stabilito dal Comando.
-
-### 3. Divisa ed equipaggiamento
-3.1 In servizio si indossa sempre la divisa prevista per il proprio reparto.
-3.2 L''equipaggiamento si ritira e si riconsegna in **armeria**.
-
-### 4. Provvedimenti disciplinari
-4.1 I **richiami** possono essere assegnati dai Marescialli in su.
-4.2 Tre richiami in 30 giorni comportano la valutazione della posizione da parte degli Ufficiali.
-4.3 Gli **encomi** premiano i militari che si distinguono in servizio.
-
-*Il testo è un modello: il Comando può modificarlo con il pulsante "Modifica".*', 10),
-  ('direttive', 'Direttive del Comando', 'scroll-text', 'riservata', 1, '### Direttiva n. 1 — Controlli stradali
-Durante i controlli stradali la pattuglia deve essere composta da **almeno due militari**. Il capopattuglia è il più alto in grado.
-
-### Direttiva n. 2 — Uso delle armi
-L''arma d''ordinanza si estrae solo in presenza di un **pericolo concreto**. Ogni utilizzo dell''arma va riportato nel verbale.
-
-### Direttiva n. 3 — Arresti
-Ogni arresto deve essere registrato con un **verbale** nell''area riservata entro la fine del turno.
-
-### Direttiva n. 4 — Rapporti con le altre forze
-In caso di operazioni congiunte con Polizia di Stato o Guardia di Finanza si coordina il militare più alto in grado presente.
-
-I PDF ufficiali delle direttive si trovano in **Documenti → Direttive**.', 20),
-  ('radio', 'Radio e frequenze', 'radio', 'riservata', 1, '| Canale | Uso |
-|---|---|
-| **1** | Centrale Operativa — comunicazioni generali |
-| **2** | Pattuglie PMZ — coordinamento sul territorio |
-| **3** | Operazioni e servizi speciali |
-| **4** | Interforze (Polizia di Stato, Guardia di Finanza) |
-| **5** | Emergenze sanitarie e Vigili del Fuoco |
-
-### Regole
-- In servizio la radio va **sempre accesa** sul canale 1 o 2.
-- Il canale 3 si usa solo su disposizione di un superiore.
-- Non diffondere le frequenze all''esterno della fazione.', 30),
-  ('codici-radio', 'Codici radio', 'hash', 'riservata', 1, '### Codici di priorità
-| Codice | Significato |
-|---|---|
-| **Codice 1** | Intervento non urgente, senza sirena |
-| **Codice 2** | Intervento urgente, lampeggianti accesi |
-| **Codice 3** | Emergenza: lampeggianti e sirena |
-
-### Codici 10
-| Codice | Significato |
-|---|---|
-| 10-4 | Ricevuto |
-| 10-6 | Occupato |
-| 10-7 | Fuori servizio |
-| 10-8 | In servizio / disponibile |
-| 10-9 | Ripetere |
-| 10-15 | Soggetto in custodia |
-| 10-20 | Posizione |
-| 10-32 | Soggetto armato |
-| 10-38 | Controllo veicolo |
-| 10-50 | Incidente stradale |
-| 10-71 | Richiesta supporto |
-| 10-80 | Inseguimento in corso |
-| 10-99 | Militare in pericolo — tutte le unità |', 40),
-  ('dove-trovare', 'Dove trovare le cose', 'map-pin', 'riservata', 1, '| Luogo | Cosa trovi |
-|---|---|
-| **Caserma — Comando Provinciale** | Spogliatoio, armeria, celle, sala interrogatori |
-| **Armeria** | Ritiro e riconsegna armi ed equipaggiamento |
-| **Autoparco** | Ritiro dei veicoli di servizio |
-| **Deposito sequestri** | Veicoli e oggetti sotto sequestro |
-| **Ospedale** | Accompagnamento feriti e arrestati da medicare |
-| **Tribunale** | Udienze e consegna atti |
-
-*Aggiungi qui le coordinate o le foto della mappa del server con il pulsante "Modifica".*', 50),
-  ('armeria', 'Armeria', 'crosshair', 'riservata', 1, '| Equipaggiamento | Grado minimo | Note |
-|---|---|---|
-| Manette, torcia, radio | Allievo Carabiniere | Dotazione base |
-| Manganello | Carabiniere | Strumento non letale |
-| Taser | Carabiniere Scelto | Da usare prima dell''arma da fuoco |
-| Pistola d''ordinanza (Beretta 92FS) | Carabiniere | Arma di servizio standard |
-| Fucile a pompa | Brigadiere | Solo su autorizzazione |
-| Carabina (Beretta ARX160) | Maresciallo | Operazioni ad alto rischio |
-
-### Come funziona
-1. Ritira l''equipaggiamento in armeria **a inizio turno**.
-2. Verifica che le munizioni siano complete.
-3. A fine turno **riconsegna tutto**: non si esce dalla caserma con le armi fuori servizio.
-
-### Uso
-Ogni arma si usa secondo il principio dell''**uso progressivo della forza** (vedi Materiale formativo → Procedure operative).', 60),
-  ('autoparco', 'Autoparco', 'car', 'riservata', 1, '| Veicolo | Uso | Grado minimo |
-|---|---|---|
-| **Alfa Romeo Giulia** (gazzella) | Pattuglia Radiomobile | Carabiniere |
-| **Alfa Romeo Tonale** | Pattuglia Radiomobile | Carabiniere |
-| **Fiat Grande Punto** | Servizi di Stazione | Allievo Carabiniere |
-| **Jeep Renegade** | Pattuglia territorio | Carabiniere Scelto |
-| **Land Rover Defender** | Fuoristrada / operazioni | Brigadiere |
-| **BMW R1250 RT** | Moto — controlli stradali | Appuntato |
-| **Fiat Ducato** | Trasporto detenuti | Brigadiere |
-| **Auto civetta** | Servizi in borghese | Maresciallo |
-
-### Regole
-- Lampeggianti e sirena solo per **Codice 2 e 3**.
-- Il veicolo va **riconsegnato all''autoparco** a fine turno.
-- Danni ai mezzi vanno segnalati al superiore.', 70),
+  ('regolamento-interno', 'Regolamento interno', 'book-open', 'riservata', 1, '{{documenti:regolamento}}', 10),
+  ('direttive', 'Direttive del Comando', 'scroll-text', 'riservata', 1, '{{documenti:direttive}}', 20),
+  ('radio', 'Radio e frequenze', 'radio', 'riservata', 1, 'Ancora nessuna informazione.', 30),
+  ('codici-radio', 'Codici radio', 'hash', 'riservata', 1, 'Ancora nessuna informazione.', 40),
+  ('dove-trovare', 'Dove trovare le cose', 'map-pin', 'riservata', 1, 'Ancora nessuna informazione.', 50),
+  ('armeria', 'Armeria', 'crosshair', 'riservata', 1, 'Ancora nessuna informazione.', 60),
+  ('autoparco', 'Autoparco', 'car', 'riservata', 1, 'Ancora nessuna informazione.', 70),
   ('manuale-graduati', 'Manuale per i graduati', 'clipboard-list', 'riservata', 2, '*Sezione visibile dai Brigadieri in su.*
 
 ### Controllo del personale

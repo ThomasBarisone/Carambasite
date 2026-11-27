@@ -250,7 +250,7 @@ function Dettaglio({
               >
                 <KeyRound className="h-4 w-4" /> Reimposta password
               </button>
-              {perms.admin && (
+              {perms.generale && (
                 <>
                   <button className="btn-ghost" disabled={busy} onClick={() => void run(() => setEditor(p.id, !p.is_editor), p.is_editor ? 'Rimosso dagli Editor' : 'Nominato Editor')}>
                     <PenLine className="h-4 w-4" /> {p.is_editor ? 'Rimuovi Editor' : 'Nomina Editor'}
@@ -298,7 +298,7 @@ function Dettaglio({
                 </>
               )}
             </div>
-            {!perms.admin && <p className="text-xs text-notte-300">Sospensione, espulsione, cancellazione e nomina degli Editor spettano ai Generali.</p>}
+            {!perms.generale && <p className="text-xs text-notte-300">Sospensione, espulsione, cancellazione e nomina degli Editor spettano ai Generali.</p>}
           </div>
         )}
       </div>

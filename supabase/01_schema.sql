@@ -267,6 +267,13 @@ language sql stable security definer set search_path = public as $$
   select public.my_level() >= 4 or public.is_editor()
 $$;
 
+-- Amministrazione: dal grado più alto degli Ufficiali (Colonnello) in su
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.my_level() >= 5
+      or (public.my_level() = 4 and public.my_rank_order() >= (select coalesce(max(ordine), 2147483647) from ranks where livello = 4))
+$$;
+
 create or replace function public.my_name() returns text
 language sql stable security definer set search_path = public as $$
   select r.abbr || ' ' || p.nome || ' ' || p.cognome
@@ -587,8 +594,8 @@ end $$;
 create or replace function public.sections_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if public.my_level() < 5 and (new.slug <> old.slug or new.area <> old.area or new.livello_min <> old.livello_min) then
-    raise exception 'Solo i Generali possono cambiare indirizzo o visibilità di una sezione';
+  if auth.uid() is not null and not public.is_admin() and (new.slug <> old.slug or new.area <> old.area or new.livello_min <> old.livello_min) then
+    raise exception 'Solo l''Amministrazione (dal Colonnello in su) può cambiare indirizzo o visibilità di una sezione';
   end if;
   new.updated_at := now();
   new.updated_by := auth.uid();
@@ -596,6 +603,24 @@ begin
 end $$;
 drop trigger if exists sections_guard on public.sections;
 create trigger sections_guard before update on public.sections for each row execute function public.sections_guard();
+
+-- Gradi: l'Amministrazione cambia nomi e insegne; aggiungere/eliminare gradi o cambiarne livello e ordine spetta ai Generali
+create or replace function public.ranks_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or public.my_level() >= 5 then
+    return coalesce(new, old);
+  end if;
+  if tg_op <> 'UPDATE' then
+    raise exception 'Solo i Generali possono aggiungere o eliminare gradi';
+  end if;
+  if new.id <> old.id or new.livello <> old.livello or new.ordine <> old.ordine then
+    raise exception 'Solo i Generali possono cambiare livello o ordine di un grado';
+  end if;
+  return new;
+end $$;
+drop trigger if exists ranks_guard on public.ranks;
+create trigger ranks_guard before insert or update or delete on public.ranks for each row execute function public.ranks_guard();
 
 create or replace function public.candidature_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -681,13 +706,13 @@ begin
   end loop;
 end $$;
 
--- Gradi: tutti leggono (serve per la gerarchia pubblica), solo i Generali modificano
+-- Gradi: tutti leggono (serve per la gerarchia pubblica), l'Amministrazione modifica (vedi ranks_guard)
 create policy rsrp_ranks_select on public.ranks for select using (true);
-create policy rsrp_ranks_write on public.ranks for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+create policy rsrp_ranks_write on public.ranks for all using (public.is_admin()) with check (public.is_admin());
 
 -- Unità PMZ
 create policy rsrp_units_select on public.units for select using (public.my_level() >= 1);
-create policy rsrp_units_write on public.units for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+create policy rsrp_units_write on public.units for all using (public.is_admin()) with check (public.is_admin());
 
 -- Profili: li vedono i militari attivi (e ognuno vede il proprio). Scrittura solo via funzioni.
 create policy rsrp_profiles_select on public.profiles for select using (public.my_level() >= 1 or id = auth.uid());
@@ -697,9 +722,9 @@ create policy rsrp_service_select on public.service_sessions for select using (u
 
 -- Sezioni
 create policy rsrp_sections_select on public.sections for select using (area <> 'riservata' or public.my_level() >= livello_min);
-create policy rsrp_sections_insert on public.sections for insert with check (public.my_level() >= 5);
+create policy rsrp_sections_insert on public.sections for insert with check (public.is_admin());
 create policy rsrp_sections_update on public.sections for update using (public.can_edit_content()) with check (public.can_edit_content());
-create policy rsrp_sections_delete on public.sections for delete using (public.my_level() >= 5);
+create policy rsrp_sections_delete on public.sections for delete using (public.is_admin());
 
 -- Listini: pubblici, li modificano Ufficiali, Generali ed Editor
 create policy rsrp_listino_select on public.listino_items for select using (true);
@@ -743,19 +768,19 @@ create policy rsrp_verb_insert on public.verbali for insert with check (public.m
 create policy rsrp_verb_update on public.verbali for update using (autore_id = auth.uid() or public.my_level() >= 3) with check (public.my_level() >= 1);
 create policy rsrp_verb_delete on public.verbali for delete using (public.my_level() >= 4);
 
--- Ricercati: lista pubblica, gestita dagli Ispettori in su
+-- Ricercati: lista pubblica, gestita dai Brigadieri in su (menu Comando)
 create policy rsrp_ric_select on public.ricercati for select using (true);
-create policy rsrp_ric_write on public.ricercati for all using (public.my_level() >= 3) with check (public.my_level() >= 3);
+create policy rsrp_ric_write on public.ricercati for all using (public.my_level() >= 2) with check (public.my_level() >= 2);
 
 -- Impostazioni del sito
 create policy rsrp_set_select on public.settings for select using (true);
 create policy rsrp_set_write on public.settings for all
-  using (public.my_level() >= 5 or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')))
-  with check (public.my_level() >= 5 or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')));
-create policy rsrp_secret_all on public.secret_settings for all using (public.my_level() >= 5) with check (public.my_level() >= 5);
+  using (public.is_admin() or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')))
+  with check (public.is_admin() or (public.can_edit_content() and key in ('hero_titolo', 'hero_sottotitolo', 'hero_motto', 'hero_immagine', 'chi_siamo', 'reparti', 'galleria', 'bando_testo')));
+create policy rsrp_secret_all on public.secret_settings for all using (public.is_admin()) with check (public.is_admin());
 
--- Registro attività: solo Generali
-create policy rsrp_log_select on public.audit_log for select using (public.my_level() >= 5);
+-- Registro attività: Amministrazione (dal Colonnello in su)
+create policy rsrp_log_select on public.audit_log for select using (public.is_admin());
 
 -- Permessi di base per le API di Supabase (le regole RLS qui sopra decidono cosa si può davvero fare)
 grant usage on schema public to anon, authenticated;

@@ -3,12 +3,14 @@ import { ChevronsUp, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Insegna, INSEGNE } from '../../components/Insegna'
 import { AreaTitle, Field, Modal, useUi } from '../../components/ui'
 import { deleteRank, saveRank } from '../../lib/api'
-import { useApp } from '../../lib/app'
+import { useApp, useAuth } from '../../lib/app'
 import { slugify } from '../../lib/format'
 import { LIVELLI, type Livello, type Rank } from '../../lib/types'
 
 export default function Gradi() {
   const { ranks, reloadRanks } = useApp()
+  const { perms } = useAuth()
+  const struttura = perms.generale // solo i Generali aggiungono/eliminano gradi o ne cambiano livello e ordine
   const { toast, confirm } = useUi()
   const [f, setF] = useState<(Rank & { isNew: boolean }) | null>(null)
 
@@ -33,13 +35,14 @@ export default function Gradi() {
         subtitle="Nome, livello di accesso, ordine gerarchico e insegna di ogni grado."
         icon={<ChevronsUp className="h-5 w-5" />}
         actions={
-          <button className="btn-primary" onClick={() => setF({ id: '', nome: '', abbr: '', livello: 1, ordine: Math.max(0, ...ranks.map((r) => r.ordine)) + 1, insegna: 'plain', isNew: true })}>
+          struttura && <button className="btn-primary" onClick={() => setF({ id: '', nome: '', abbr: '', livello: 1, ordine: Math.max(0, ...ranks.map((r) => r.ordine)) + 1, insegna: 'plain', isNew: true })}>
             <Plus className="h-4 w-4" /> Nuovo grado
           </button>
         }
       />
       <div className="mb-6 rounded-xl border border-oro-500/25 bg-oro-500/5 p-4 text-sm text-oro-100">
-        Il <b>livello</b> decide cosa vede il militare nell'area riservata: 1 Carabinieri (base) · 2 Brigadieri (+ personale, candidature, prenotazioni) · 3 Ispettori (+ richiami, ricercati) · 4 Ufficiali (+ account, contenuti, documenti) · 5 Generali (tutto). L'<b>ordine</b> stabilisce chi è superiore a chi: nessuno può modificare un grado pari o superiore al proprio.
+        Il <b>livello</b> decide cosa vede il militare nell'area riservata: 1 Carabinieri (base; il tesserino da Carabiniere in su) · 2 Brigadieri (+ Comando: personale, candidature, prenotazioni, ricercati) · 3 Ispettori (+ richiami ed encomi) · 4 Ufficiali (+ account, contenuti, documenti; il grado più alto degli Ufficiali anche Amministrazione) · 5 Generali (tutto, compresi sospensioni, Editor e struttura dei gradi). L'<b>ordine</b> stabilisce chi è superiore a chi: nessuno può modificare un grado pari o superiore al proprio.
+        {!struttura && <> Livello e ordine dei gradi, e l'aggiunta o l'eliminazione di un grado, li cambiano solo i Generali.</>}
       </div>
       <div className="space-y-6">
         {LIVELLI.map((l) => (
@@ -62,7 +65,7 @@ export default function Gradi() {
                     <button className="rounded-lg p-2 text-notte-200 hover:bg-white/10" onClick={() => setF({ ...r, isNew: false })} aria-label="Modifica">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button
+                    {struttura && <button
                       className="rounded-lg p-2 text-notte-300 hover:bg-arma-600/20 hover:text-arma-300"
                       onClick={async () => {
                         if (await confirm({ title: `Eliminare "${r.nome}"?`, message: 'Si può eliminare solo un grado che nessun militare ha.', danger: true, confirmLabel: 'Elimina' })) {
@@ -77,7 +80,7 @@ export default function Gradi() {
                       aria-label="Elimina"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </button>}
                   </div>
                 ))}
             </div>
@@ -109,7 +112,7 @@ export default function Gradi() {
                 <input className="input" value={f.abbr} onChange={(e) => setF({ ...f, abbr: e.target.value })} />
               </Field>
               <Field label="Livello di accesso">
-                <select className="input" value={f.livello} onChange={(e) => setF({ ...f, livello: Number(e.target.value) as Livello })}>
+                <select className="input" disabled={!struttura} value={f.livello} onChange={(e) => setF({ ...f, livello: Number(e.target.value) as Livello })}>
                   {LIVELLI.map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.id} — {l.nome}
@@ -118,7 +121,7 @@ export default function Gradi() {
                 </select>
               </Field>
               <Field label="Ordine">
-                <input type="number" className="input" value={f.ordine} onChange={(e) => setF({ ...f, ordine: Number(e.target.value) })} />
+                <input type="number" className="input" disabled={!struttura} value={f.ordine} onChange={(e) => setF({ ...f, ordine: Number(e.target.value) })} />
               </Field>
             </div>
             <div>

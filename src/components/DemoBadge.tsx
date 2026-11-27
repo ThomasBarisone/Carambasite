@@ -6,10 +6,12 @@ import { DEMO_PASSWORD, resetDemo } from '../lib/demo'
 const ACCOUNTS = [
   ['Comandante Generale', 'comandante@demo.it'],
   ['Generale', 'generale@demo.it'],
+  ['Colonnello (Amministrazione)', 'colonnello@demo.it'],
   ['Ufficiale (Capitano)', 'ufficiale@demo.it'],
   ['Ispettore (Maresciallo)', 'ispettore@demo.it'],
   ['Brigadiere', 'brigadiere@demo.it'],
   ['Carabiniere', 'carabiniere@demo.it'],
+  ['Allievo Carabiniere', 'allievo@demo.it'],
 ]
 
 export function DemoBadge({ side = 'left' }: { side?: 'left' | 'right' }) {

@@ -52,6 +52,7 @@ export function useApp() {
 // ------------------------------------------------------------ autenticazione e permessi
 export interface Perms {
   base: boolean
+  tesserino: boolean
   personale: boolean
   candidature: boolean
   prenotazioni: boolean
@@ -62,23 +63,33 @@ export interface Perms {
   decidiCandidature: boolean
   contenuti: boolean
   documenti: boolean
+  /** Sezione Amministrazione: dal grado più alto degli Ufficiali (Colonnello) in su. */
   admin: boolean
+  /** Solo Generali: sospensioni, espulsioni, cancellazioni, Editor, struttura dei gradi. */
+  generale: boolean
 }
 
-export function computePerms(level: number, isEditor: boolean): Perms {
+/** Ordine del grado più alto degli Ufficiali (livello 4): da lì in su si accede all'Amministrazione. Stessa regola di is_admin() nel database. */
+export const ordineAdmin = (ranks: Rank[]) => Math.max(0, ...ranks.filter((r) => r.livello === 4).map((r) => r.ordine)) || Infinity
+/** Ordine del grado Carabiniere: da lì in su si ha la matricola e quindi il tesserino. */
+export const ordineTesserino = (ranks: Rank[]) => ranks.find((r) => r.id === 'carabiniere')?.ordine ?? 2
+
+export function computePerms(level: number, isEditor: boolean, order = 0, ranks: Rank[] = RANKS_SEED): Perms {
   return {
     base: level >= 1,
+    tesserino: level >= 1 && order >= ordineTesserino(ranks),
     personale: level >= 2,
     candidature: level >= 2,
     prenotazioni: level >= 2,
     provvedimenti: level >= 3,
     forzaServizio: level >= 3,
-    ricercati: level >= 3,
+    ricercati: level >= 2,
     creaAccount: level >= 4,
     decidiCandidature: level >= 4,
     contenuti: level >= 4 || (level >= 1 && isEditor),
     documenti: level >= 4 || (level >= 1 && isEditor),
-    admin: level >= 5,
+    admin: level >= 5 || (level === 4 && order >= ordineAdmin(ranks)),
+    generale: level >= 5,
   }
 }
 
@@ -98,7 +109,7 @@ interface AuthCtx {
 const AuthContext = createContext<AuthCtx | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { rankById } = useApp()
+  const { rankById, ranks } = useApp()
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
@@ -140,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const attivo = profile?.stato === 'attivo'
   const level = attivo ? rank?.livello ?? 0 : 0
   const order = attivo ? rank?.ordine ?? 0 : 0
-  const perms = useMemo(() => computePerms(level, !!profile?.is_editor), [level, profile?.is_editor])
+  const perms = useMemo(() => computePerms(level, !!profile?.is_editor, order, ranks), [level, profile?.is_editor, order, ranks])
 
   const value = useMemo<AuthCtx>(
     () => ({
