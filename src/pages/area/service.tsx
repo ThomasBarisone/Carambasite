@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Play, Radio, Square } from 'lucide-react'
+import { Building2, Play, Radio, Square } from 'lucide-react'
 import { getOpenSession, getUnits, serviceStart, serviceStop } from '../../lib/api'
 import { useAuth } from '../../lib/app'
 import { timer } from '../../lib/format'
@@ -75,17 +75,28 @@ export function ServiceProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <Modal open={picker} onClose={() => setPicker(false)} title="Prendi servizio">
-        <p className="mb-4 text-sm text-notte-200">Scegli la tua unità per questo turno. Il nominativo sarà visibile ai colleghi in servizio.</p>
+        <p className="mb-4 text-sm text-notte-200">Scegli <b className="text-white">COMANDO</b> se sei al desk in caserma, oppure la tua PMZ se sei di pattuglia. Il nominativo sarà visibile ai colleghi in servizio.</p>
         {units.length === 0 ? (
           <p className="text-sm text-arma-300">Nessuna unità attiva: chiedi a un Generale di aggiungere le PMZ.</p>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {units.map((u) => (
-              <button key={u.id} disabled={busy} onClick={() => start(u.nome)} className="group flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-4 transition hover:border-arma-500 hover:bg-arma-600/20">
-                <Radio className="h-5 w-5 text-notte-300 group-hover:text-arma-300" />
-                <span className="font-display text-xl tracking-wider text-white">{u.nome}</span>
-              </button>
-            ))}
+            {units.map((u) => {
+              const desk = u.nome.toUpperCase() === 'COMANDO'
+              return (
+                <button
+                  key={u.id}
+                  disabled={busy}
+                  onClick={() => start(u.nome)}
+                  className={`group flex flex-col items-center gap-1 rounded-xl border px-3 py-4 transition hover:border-arma-500 hover:bg-arma-600/20 ${
+                    desk ? 'col-span-2 border-oro-500/40 bg-oro-500/10 sm:col-span-3' : 'border-white/10 bg-white/[0.03]'
+                  }`}
+                >
+                  {desk ? <Building2 className="h-5 w-5 text-oro-300" /> : <Radio className="h-5 w-5 text-notte-300 group-hover:text-arma-300" />}
+                  <span className="font-display text-xl tracking-wider text-white">{u.nome}</span>
+                  {desk && <span className="text-[11px] uppercase tracking-wider text-oro-200">Servizio al desk in caserma</span>}
+                </button>
+              )
+            })}
           </div>
         )}
         {busy && (

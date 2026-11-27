@@ -143,7 +143,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             perms.admin
               ? [
                   { to: `${base}/admin/gradi`, label: 'Gradi', icon: <ChevronsUp className={ic} /> },
-                  { to: `${base}/admin/unita`, label: 'Unità PMZ', icon: <Radio className={ic} /> },
+                  { to: `${base}/admin/unita`, label: 'Canali di servizio', icon: <Radio className={ic} /> },
                   { to: `${base}/admin/sezioni`, label: 'Sezioni', icon: <FileText className={ic} /> },
                   { to: `${base}/admin/impostazioni`, label: 'Impostazioni', icon: <Settings className={ic} /> },
                   { to: `${base}/admin/registro`, label: 'Registro attività', icon: <ClipboardList className={ic} /> },

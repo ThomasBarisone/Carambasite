@@ -866,14 +866,15 @@ on conflict (id) do nothing;
 
 -- Unità (PMZ)
 insert into public.units (nome, ordine) values
-  ('PMZ 11', 10),
-  ('PMZ 13', 20),
-  ('PMZ 15', 30),
-  ('PMZ 17', 40),
-  ('PMZ 19', 50),
-  ('PMZ 21', 60),
-  ('PMZ 23', 70),
-  ('PMZ 25', 80)
+  ('COMANDO', 10),
+  ('PMZ 11', 20),
+  ('PMZ 13', 30),
+  ('PMZ 15', 40),
+  ('PMZ 17', 50),
+  ('PMZ 19', 60),
+  ('PMZ 21', 70),
+  ('PMZ 23', 80),
+  ('PMZ 25', 90)
 on conflict (nome) do nothing;
 
 -- Impostazioni
@@ -1041,6 +1042,8 @@ La forza si usa **solo se necessaria** e sempre in modo proporzionato alla minac
 
 ### Nominativi
 Ogni pattuglia usa il nominativo della propria **PMZ**, scelta quando prendi servizio nell''area riservata (es. *PMZ 11, PMZ 13, PMZ 15*).
+
+Chi è di servizio **al desk in caserma** prende servizio sul canale **COMANDO** e risponde in radio come *"Comando"* (es. *"PMZ 13 da Comando, avanti"*).
 
 ### Alfabeto fonetico italiano
 Per scandire targhe e nomi si usa l''alfabeto fonetico:

@@ -33,7 +33,8 @@ export const RANKS_SEED: Rank[] = [
   { id: 'comandante-generale', nome: 'Comandante Generale', abbr: 'Com. Gen.', livello: 5, ordine: 26, insegna: 'gen-cg' },
 ]
 
-export const UNITS_SEED = ['PMZ 11', 'PMZ 13', 'PMZ 15', 'PMZ 17', 'PMZ 19', 'PMZ 21', 'PMZ 23', 'PMZ 25']
+// COMANDO = servizio al desk in caserma; PMZ = pattuglie del Radiomobile
+export const UNITS_SEED = ['COMANDO', 'PMZ 11', 'PMZ 13', 'PMZ 15', 'PMZ 17', 'PMZ 19', 'PMZ 21', 'PMZ 23', 'PMZ 25']
 
 export const SETTINGS_SEED: Settings = {
   bando_aperto: true,

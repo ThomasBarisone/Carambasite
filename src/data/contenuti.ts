@@ -223,6 +223,8 @@ La forza si usa **solo se necessaria** e sempre in modo proporzionato alla minac
 ### Nominativi
 Ogni pattuglia usa il nominativo della propria **PMZ**, scelta quando prendi servizio nell'area riservata (es. *PMZ 11, PMZ 13, PMZ 15*).
 
+Chi è di servizio **al desk in caserma** prende servizio sul canale **COMANDO** e risponde in radio come *"Comando"* (es. *"PMZ 13 da Comando, avanti"*).
+
 ### Alfabeto fonetico italiano
 Per scandire targhe e nomi si usa l'alfabeto fonetico:
 

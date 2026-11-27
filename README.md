@@ -21,11 +21,11 @@ Sito ufficiale della fazione **Carabinieri** del server roleplay **Roma Sovrana 
 ### Area Riservata — cosa vede ogni livello
 | Livello | Gradi | In più rispetto al livello sotto |
 |---|---|---|
-| **1 · Carabinieri** | da Allievo Carabiniere ad App. Scelto Q.S. | Dashboard con **contatori**, **Prendi servizio** con scelta **PMZ** e conteggio ore settimanali, radio, codici, regolamento, direttive, dove trovare le cose, armeria, autoparco, documenti, **calcolatore sanzioni**, **verbali**, tesserino, bacheca, rubrica |
+| **1 · Carabinieri** | da Allievo Carabiniere ad App. Scelto Q.S. | Dashboard con **contatori**, **Prendi servizio** sul canale **COMANDO** (desk) o su una **PMZ** e conteggio ore settimanali, radio, codici, regolamento, direttive, dove trovare le cose, armeria, autoparco, documenti, **calcolatore sanzioni**, **verbali**, tesserino, bacheca, rubrica |
 | **2 · Brigadieri** | da Vice Brigadiere ad Allievo Maresciallo | **Controllo del personale** (ore, servizio), **candidature** (voto e note), **prenotazioni**, manuale graduati |
 | **3 · Ispettori** | da Maresciallo a Luogotenente C.S. | **Richiami ed encomi** (dai Marescialli in su), chiusura d'ufficio dei servizi, gestione **ricercati** |
 | **4 · Ufficiali** | da Sottotenente a Colonnello | Accetta/respinge candidature e **Arruola**, **crea account** e promuove (fino al grado sotto il proprio), modifica **listini, sezioni, comunicati, sito**, **carica documenti** |
-| **5 · Generali** | Gen. di Brigata, Gen. di Divisione, Comandante Generale | Sospende, espelle e **cancella** account, nomina gli **Editor**, gestisce **gradi, PMZ, sezioni** (anche nuove), **impostazioni** (bando, ore minime, Discord), **registro attività**, **statistiche** |
+| **5 · Generali** | Gen. di Brigata, Gen. di Divisione, Comandante Generale | Sospende, espelle e **cancella** account, nomina gli **Editor**, gestisce **gradi, canali di servizio (COMANDO e PMZ), sezioni** (anche nuove), **impostazioni** (bando, ore minime, Discord), **registro attività**, **statistiche** |
 
 - **Editor**: un militare di qualsiasi grado che un Generale autorizza a modificare i contenuti e caricare documenti (senza poter toccare gli account).
 - Regola generale: **nessuno può modificare un militare di grado uguale o superiore al proprio**.

@@ -24,7 +24,7 @@ export default function Unita() {
 
   return (
     <div>
-      <AreaTitle title="Unità PMZ" subtitle="I nominativi radio che i militari scelgono quando prendono servizio." icon={<Radio className="h-5 w-5" />} />
+      <AreaTitle title="Canali di servizio" subtitle="I canali che i militari scelgono quando prendono servizio: COMANDO per il desk in caserma, PMZ per le pattuglie." icon={<Radio className="h-5 w-5" />} />
       <form onSubmit={aggiungi} className="card mb-6 flex flex-col gap-3 p-4 sm:flex-row">
         <input className="input font-display text-lg tracking-wider" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Es. PMZ 27" aria-label="Nome unità" />
         <button className="btn-primary shrink-0">

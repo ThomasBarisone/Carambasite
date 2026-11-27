@@ -20,7 +20,7 @@ interface DemoDB {
   seq: { matricola: number; verbale: number }
 }
 
-const DB_KEY = 'rsrp_demo_db_v2'
+const DB_KEY = 'rsrp_demo_db_v3'
 const SESSION_KEY = 'rsrp_demo_session'
 const FILES_KEY = 'rsrp_demo_files'
 export const DEMO_PASSWORD = 'demo1234'
@@ -125,7 +125,7 @@ function seed(): DemoDB {
     return s / 233280
   }
   t.service_sessions = []
-  const units = UNITS_SEED
+  const units = UNITS_SEED.filter((u) => u.startsWith('PMZ'))
   for (const p of t.profiles) {
     for (let d = 42; d >= 1; d--) {
       if (rnd() < 0.45) {
