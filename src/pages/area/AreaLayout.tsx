@@ -204,12 +204,14 @@ function Shell() {
 }
 
 export function AreaLayout() {
-  const { loading, userId, profile, signOut } = useAuth()
+  const { loading, userId, profile, profileError, signOut } = useAuth()
   if (loading) return <div className="min-h-screen bg-notte-950 pt-32"><Loading label="Verifica credenziali…" /></div>
   if (!userId) return <Navigate to="/area-riservata/login" replace />
   if (!profile || profile.stato !== 'attivo') {
     const msg = !profile
-      ? 'Questo account non è associato a nessun militare. Contatta il Comando.'
+      ? profileError
+        ? `Il profilo non si è potuto caricare dal database: ${profileError}. Se sei l'amministratore, lancia supabase/correzione_accesso.sql nel SQL Editor di Supabase.`
+        : 'Questo account non è associato a nessun militare. Contatta il Comando.'
       : profile.stato === 'sospeso'
         ? 'Il tuo account è stato sospeso dal Comando. Contatta un Generale per maggiori informazioni.'
         : 'Questo account è stato congedato dal Comando e non ha più accesso all\'area riservata.'

@@ -86,6 +86,7 @@ interface AuthCtx {
   loading: boolean
   userId: string | null
   profile: Profile | null
+  profileError: string | null
   rank: Rank | undefined
   level: number
   order: number
@@ -101,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   const load = useCallback(async (uid: string | null) => {
     setUserId(uid)
@@ -111,9 +113,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       setProfile(await getProfile(uid))
+      setProfileError(null)
     } catch (e) {
       console.error(e)
       setProfile(null)
+      setProfileError(e instanceof Error ? e.message : String(e))
     }
     setLoading(false)
   }, [])
@@ -143,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       userId,
       profile,
+      profileError,
       rank,
       level,
       order,
@@ -163,7 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await load(null)
       },
     }),
-    [loading, userId, profile, rank, level, order, perms, load],
+    [loading, userId, profile, profileError, rank, level, order, perms, load],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
