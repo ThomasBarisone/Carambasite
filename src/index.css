@@ -1,0 +1,220 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald', 'Inter', sans-serif;
+  --font-serif: 'Cinzel', Georgia, serif;
+
+  --color-notte-50: #eef2fb;
+  --color-notte-100: #d6def2;
+  --color-notte-200: #a9b8de;
+  --color-notte-300: #7d92c4;
+  --color-notte-400: #546ca3;
+  --color-notte-500: #354f86;
+  --color-notte-600: #243a68;
+  --color-notte-700: #182b52;
+  --color-notte-800: #0f1e3d;
+  --color-notte-900: #0a152d;
+  --color-notte-950: #060d1e;
+
+  --color-arma-50: #fdeef0;
+  --color-arma-100: #fbd5db;
+  --color-arma-200: #f6aab6;
+  --color-arma-300: #f07a8b;
+  --color-arma-400: #e84a61;
+  --color-arma-500: #d4203c;
+  --color-arma-600: #b5142e;
+  --color-arma-700: #8f0f24;
+  --color-arma-800: #6c0b1b;
+  --color-arma-900: #4a0712;
+
+  --color-oro-100: #faf2d6;
+  --color-oro-200: #f4e5b0;
+  --color-oro-300: #ecd68a;
+  --color-oro-400: #dfbd52;
+  --color-oro-500: #c9a227;
+  --color-oro-600: #a6831a;
+  --color-oro-700: #7d6213;
+  --color-oro-900: #3b2e08;
+
+  --color-argento: #c7ccd6;
+  --color-verde-it: #0a9a4b;
+  --color-rosso-it: #ce2b37;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-scie: scie 7s ease-in-out infinite alternate;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scie {
+    from { transform: translateX(-2%) rotate(var(--rot, 0deg)) scaleY(0.96); opacity: 0.55; }
+    to { transform: translateX(2%) rotate(var(--rot, 0deg)) scaleY(1.04); opacity: 0.85; }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-notte-950 text-slate-200 font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    @apply bg-arma-600 text-white;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-wide text-white;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-oro-400;
+  }
+  input, textarea, select, button {
+    font: inherit;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-white/10 bg-notte-900/70 shadow-xl shadow-black/20 backdrop-blur-sm;
+}
+@utility card-hover {
+  @apply transition duration-300 hover:-translate-y-0.5 hover:border-oro-500/40;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-notte-200;
+}
+@utility input {
+  @apply w-full rounded-xl border border-white/10 bg-notte-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-notte-300/60 transition focus:border-oro-400/70 focus:bg-notte-950 focus:outline-none focus:ring-2 focus:ring-oro-400/20 disabled:opacity-60;
+}
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition select-none disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-arma-600 text-white shadow-lg shadow-arma-900/30 hover:bg-arma-500 active:bg-arma-700;
+}
+@utility btn-gold {
+  @apply btn bg-oro-500 text-notte-950 shadow-lg shadow-black/20 hover:bg-oro-400;
+}
+@utility btn-ghost {
+  @apply btn border border-white/15 bg-white/5 text-slate-100 hover:border-white/30 hover:bg-white/10;
+}
+@utility btn-danger {
+  @apply btn border border-arma-500/40 bg-arma-600/15 text-arma-300 hover:bg-arma-600/30 hover:text-white;
+}
+@utility btn-sm {
+  @apply rounded-lg px-3 py-1.5 text-xs;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider;
+}
+@utility table-wrap {
+  @apply overflow-x-auto rounded-2xl border border-white/10;
+}
+
+@layer components {
+  .tricolore {
+    background: linear-gradient(90deg, var(--color-verde-it) 0 33.33%, #f4f5f0 33.33% 66.66%, var(--color-rosso-it) 66.66% 100%);
+  }
+  .banda-rossa {
+    background: linear-gradient(90deg, transparent, var(--color-arma-500) 20%, var(--color-arma-500) 80%, transparent);
+  }
+  .tbl {
+    @apply w-full text-left text-sm;
+  }
+  .tbl thead th {
+    @apply sticky top-0 bg-notte-800 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-notte-200;
+  }
+  .tbl tbody td {
+    @apply border-t border-white/5 px-4 py-3 align-top;
+  }
+  .tbl tbody tr {
+    @apply transition hover:bg-white/[0.03];
+  }
+
+  /* contenuto Markdown */
+  .prose-rsrp {
+    @apply text-[15px] leading-relaxed text-slate-300;
+  }
+  .prose-rsrp > * + * {
+    @apply mt-4;
+  }
+  .prose-rsrp h2 {
+    @apply mt-8 text-2xl uppercase;
+  }
+  .prose-rsrp h3 {
+    @apply mt-8 flex items-center gap-2 text-lg uppercase text-oro-300;
+  }
+  .prose-rsrp h3::before {
+    content: '';
+    @apply inline-block h-4 w-1 rounded bg-arma-500;
+  }
+  .prose-rsrp h4 {
+    @apply mt-6 text-base text-white;
+  }
+  .prose-rsrp strong {
+    @apply font-semibold text-white;
+  }
+  .prose-rsrp a {
+    @apply text-oro-300 underline decoration-oro-500/40 underline-offset-2 hover:text-oro-200;
+  }
+  .prose-rsrp ul {
+    @apply list-disc space-y-1.5 pl-5 marker:text-arma-400;
+  }
+  .prose-rsrp ol {
+    @apply list-decimal space-y-1.5 pl-5 marker:font-semibold marker:text-oro-400;
+  }
+  .prose-rsrp blockquote {
+    @apply rounded-r-xl border-l-4 border-arma-500 bg-arma-600/10 px-4 py-3 text-slate-200;
+  }
+  .prose-rsrp blockquote > * + * {
+    @apply mt-2;
+  }
+  .prose-rsrp table {
+    @apply w-full overflow-hidden rounded-xl text-sm;
+  }
+  .prose-rsrp thead th {
+    @apply bg-notte-800 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-notte-200;
+  }
+  .prose-rsrp tbody td {
+    @apply border-t border-white/5 px-3 py-2.5 align-top;
+  }
+  .prose-rsrp tbody tr:nth-child(even) {
+    @apply bg-white/[0.02];
+  }
+  .prose-rsrp code {
+    @apply rounded bg-white/10 px-1.5 py-0.5 text-[13px] text-oro-200;
+  }
+  .prose-rsrp img {
+    @apply mx-auto max-h-[480px] rounded-xl border border-white/10;
+  }
+  .prose-rsrp hr {
+    @apply my-8 border-white/10;
+  }
+  .prose-rsrp em {
+    @apply text-slate-200;
+  }
+}
+
+/* scrollbar discreta */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #243a68 transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
