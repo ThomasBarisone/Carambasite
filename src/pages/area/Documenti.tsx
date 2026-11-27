@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { Download, FileText, FolderOpen, Globe, Lock, Trash2, Upload } from 'lucide-react'
+import { BookOpenText, Download, ExternalLink, FileText, FolderOpen, Globe, Link2, Lock, Trash2, Upload } from 'lucide-react'
 import { Emblema } from '../../components/Emblema'
 import { AreaTitle, Empty, ErrorBox, Field, Loading, Modal, Tabs, useUi } from '../../components/ui'
-import { deleteDocument, documentUrl, getDocuments, uploadDocument } from '../../lib/api'
+import { addDocumentLink, deleteDocument, documentUrl, getDocuments, googlePreviewUrl, isLink, uploadDocument } from '../../lib/api'
 import { useAsync, useAuth } from '../../lib/app'
 import { bytes, dataBreve } from '../../lib/format'
 import { CATEGORIE_DOCUMENTI } from '../../data/seed'
@@ -17,6 +17,9 @@ export default function Documenti() {
   const [file, setFile] = useState<File | null>(null)
   const [meta, setMeta] = useState({ titolo: '', descrizione: '', categoria: 'codice-penale', pubblico: false })
   const [busy, setBusy] = useState(false)
+  const [tipo, setTipo] = useState<'file' | 'link'>('file')
+  const [link, setLink] = useState('')
+  const [lettura, setLettura] = useState<Documento | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const docs = (data ?? []).filter((d) => cat === 'tutti' || d.categoria === cat)
@@ -32,14 +35,17 @@ export default function Documenti() {
     }
   }
   const carica = async () => {
-    if (!file) return toast('Seleziona un file', 'err')
+    if (tipo === 'file' && !file) return toast('Seleziona un file', 'err')
+    if (tipo === 'link' && !link.trim()) return toast('Incolla il link del documento', 'err')
     if (!meta.titolo.trim()) return toast('Inserisci un titolo', 'err')
     setBusy(true)
     try {
-      await uploadDocument(file, { ...meta, uploaded_by: userId! })
-      toast('Documento caricato')
+      if (tipo === 'link') await addDocumentLink(link, { ...meta, uploaded_by: userId! })
+      else await uploadDocument(file!, { ...meta, uploaded_by: userId! })
+      toast(tipo === 'link' ? 'Link aggiunto ai documenti' : 'Documento caricato')
       setOpen(false)
       setFile(null)
+      setLink('')
       setMeta({ titolo: '', descrizione: '', categoria: meta.categoria, pubblico: false })
       void reload()
     } catch (e) {
@@ -63,12 +69,12 @@ export default function Documenti() {
     <div>
       <AreaTitle
         title="Documenti"
-        subtitle="Codice penale, direttive, regolamenti e materiale formativo in PDF."
+        subtitle="Codice penale, direttive, regolamenti e materiale formativo: file PDF o link (Google Docs, Drive…)."
         icon={<FolderOpen className="h-5 w-5" />}
         actions={
           perms.documenti && (
             <button className="btn-primary" onClick={() => setOpen(true)}>
-              <Upload className="h-4 w-4" /> Carica documento
+              <Upload className="h-4 w-4" /> Aggiungi documento
             </button>
           )
         }
@@ -89,8 +95,8 @@ export default function Documenti() {
           {docs.map((d) => (
             <div key={d.id} className="card card-hover flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <Emblema size={42}>
-                  <FileText className="h-5 w-5" />
+                <Emblema size={42} tono={isLink(d) ? 'notte' : 'arma'}>
+                  {isLink(d) ? <Link2 className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
                 </Emblema>
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-white">{d.titolo}</div>
@@ -111,7 +117,7 @@ export default function Documenti() {
               {d.descrizione && <p className="mt-3 text-sm text-notte-100">{d.descrizione}</p>}
               <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3">
                 <span className="text-xs text-notte-300">
-                  {dataBreve(d.created_at)} · {bytes(d.size)}
+                  {dataBreve(d.created_at)} · {isLink(d) ? (googlePreviewUrl(d.path) ? 'Link Google' : 'Link esterno') : bytes(d.size)}
                 </span>
                 <div className="flex gap-1">
                   {perms.documenti && (
@@ -119,8 +125,13 @@ export default function Documenti() {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
+                  {isLink(d) && googlePreviewUrl(d.path) && (
+                    <button className="btn-ghost btn-sm" onClick={() => setLettura(d)}>
+                      <BookOpenText className="h-3.5 w-3.5" /> Leggi
+                    </button>
+                  )}
                   <button className="btn-ghost btn-sm" onClick={() => apri(d)}>
-                    <Download className="h-3.5 w-3.5" /> Apri
+                    {isLink(d) ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />} Apri
                   </button>
                 </div>
               </div>
@@ -132,24 +143,53 @@ export default function Documenti() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Carica documento"
+        title="Aggiungi documento"
         footer={
           <>
             <button className="btn-ghost" onClick={() => setOpen(false)}>
               Annulla
             </button>
             <button className="btn-gold" onClick={carica} disabled={busy}>
-              <Upload className="h-4 w-4" /> {busy ? 'Caricamento…' : 'Carica'}
+              <Upload className="h-4 w-4" /> {busy ? 'Salvataggio…' : tipo === 'link' ? 'Aggiungi link' : 'Carica'}
             </button>
           </>
         }
       >
         <div className="space-y-4">
+          <Tabs
+            value={tipo}
+            onChange={setTipo}
+            items={[
+              { id: 'file', label: <><Upload className="h-4 w-4" /> File</> },
+              { id: 'link', label: <><Link2 className="h-4 w-4" /> Link (Google Docs…)</> },
+            ]}
+          />
+          {tipo === 'link' ? (
+            <div className="space-y-2">
+              <Field label="Link del documento">
+                <input
+                  className="input"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="https://docs.google.com/document/d/…"
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                />
+              </Field>
+              <p className="rounded-xl border border-oro-500/25 bg-oro-500/5 px-3 py-2 text-xs text-oro-100">
+                Su Google Docs premi <b>Condividi</b> e imposta <b>«Chiunque abbia il link» → Visualizzatore</b>, altrimenti gli altri non riusciranno ad aprirlo. I link Google si possono leggere anche dentro il sito.
+              </p>
+            </div>
+          ) : (
           <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-white/15 px-4 py-8 text-center hover:border-oro-400/60">
             <Upload className="h-8 w-8 text-notte-300" />
             <span className="text-sm text-white">{file ? file.name : 'Scegli un file (PDF, immagine, documento)'}</span>
             {file && <span className="text-xs text-notte-300">{bytes(file.size)}</span>}
           </button>
+          )}
           <input
             ref={fileRef}
             type="file"
@@ -184,6 +224,21 @@ export default function Documenti() {
             </span>
           </label>
         </div>
+      </Modal>
+
+      <Modal open={!!lettura} onClose={() => setLettura(null)} title={lettura?.titolo ?? ''} wide footer={lettura && (
+        <button className="btn-ghost" onClick={() => apri(lettura)}>
+          <ExternalLink className="h-4 w-4" /> Apri su Google
+        </button>
+      )}>
+        {lettura && (
+          <iframe
+            src={googlePreviewUrl(lettura.path) ?? undefined}
+            title={lettura.titolo}
+            className="h-[70vh] w-full rounded-md border border-white/10 bg-white"
+            allow="autoplay"
+          />
+        )}
       </Modal>
     </div>
   )

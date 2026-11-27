@@ -119,11 +119,30 @@ export async function uploadDocument(file: File, meta: { titolo: string; descriz
     throw e
   }
 }
+/** Documento salvato come link esterno (es. Google Docs): bucket = 'link', path = indirizzo. */
+export const isLink = (d: Documento) => d.bucket === 'link'
+
+export async function addDocumentLink(url: string, meta: { titolo: string; descrizione: string; categoria: string; pubblico: boolean; uploaded_by: string }) {
+  const u = url.trim()
+  if (!/^https?:\/\/\S+$/i.test(u)) throw new Error('Inserisci un link valido che inizi con https://')
+  return db.insert<Documento>('documents', { ...meta, bucket: 'link', path: u, mime: 'link', size: 0 })
+}
+
+/** Per i link di Google Docs/Fogli/Presentazioni/Drive restituisce l'indirizzo di anteprima incorporabile nel sito. */
+export function googlePreviewUrl(url: string): string | null {
+  const m = url.match(/^https:\/\/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([\w-]+)/)
+  if (m) return `https://docs.google.com/${m[1]}/d/${m[2]}/preview`
+  const f = url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/)
+  if (f) return `https://drive.google.com/file/d/${f[1]}/preview`
+  return null
+}
+
 export async function deleteDocument(d: Documento) {
   await db.remove('documents', d.id)
-  await db.removeFile(d.bucket, d.path).catch(() => undefined)
+  if (!isLink(d)) await db.removeFile(d.bucket, d.path).catch(() => undefined)
 }
-export const documentUrl = (d: Documento) => (d.bucket === 'pubblico' ? Promise.resolve(db.publicUrl(d.bucket, d.path)) : db.signedUrl(d.bucket, d.path))
+export const documentUrl = (d: Documento) =>
+  isLink(d) ? Promise.resolve(d.path) : d.bucket === 'pubblico' ? Promise.resolve(db.publicUrl(d.bucket, d.path)) : db.signedUrl(d.bucket, d.path)
 
 // ------------------------------------------------------------ candidature
 export const submitApplication = (c: CandidaturaInput) => db.rpc<string>('submit_application', { p: c })

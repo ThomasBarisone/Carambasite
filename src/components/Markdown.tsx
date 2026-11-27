@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Bold, Eye, FileDown, Heading2, Heading3, ImagePlus, Italic, List, ListOrdered, Pencil, Quote, Table } from 'lucide-react'
 import { useApp, useAsync } from '../lib/app'
-import { documentUrl, getDocuments, uploadImage } from '../lib/api'
+import { documentUrl, getDocuments, isLink, uploadImage } from '../lib/api'
 import { bytes, dataBreve } from '../lib/format'
 import { LIVELLI, type Documento } from '../lib/types'
 import { Insegna } from './Insegna'
@@ -72,7 +72,7 @@ export function DocumentiList({ categoria }: { categoria: string }) {
           <div className="min-w-0">
             <div className="truncate font-semibold text-white">{d.titolo}</div>
             <div className="text-xs text-notte-300">
-              {dataBreve(d.created_at)} · {bytes(d.size)}
+              {dataBreve(d.created_at)} · {isLink(d) ? 'Link' : bytes(d.size)}
             </div>
           </div>
         </button>
