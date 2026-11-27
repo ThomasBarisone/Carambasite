@@ -247,7 +247,7 @@ function Reparti() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_left,rgba(201,162,39,0.08),transparent_50%)]" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionTitle n="03" eyebrow="La nostra struttura" title="I reparti">
-          <Link to="/materiale-formativo#reparti" className="btn-ghost btn-sm self-start sm:self-auto">
+          <Link to="/materiale-formativo" className="btn-ghost btn-sm self-start sm:self-auto">
             Scopri di più <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </SectionTitle>

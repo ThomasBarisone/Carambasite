@@ -127,4 +127,4 @@ supabase/
 public/img/          loghi Carabinieri e RSRP
 ```
 
-Comandi utili: `npm run dev` (sviluppo), `npm run build` (versione di produzione), `npm run gen:sql` (rigenera gli SQL dai dati in `src/data`), `npm run gen:pdf` (crea il PDF del Materiale Formativo con gli stessi testi del sito; serve Playwright con Chromium).
+Comandi utili: `npm run dev` (sviluppo), `npm run build` (versione di produzione), `npm run gen:sql` (rigenera gli SQL dai dati in `src/data`), `npm run gen:pdf` (rigenera il PDF del Materiale Formativo scaricabile dal sito, `public/materiale-formativo.pdf`, partendo dai testi in `src/data/contenuti.ts`; serve Playwright con Chromium).

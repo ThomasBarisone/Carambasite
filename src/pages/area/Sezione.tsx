@@ -42,7 +42,7 @@ export default function SezionePage() {
     }
   }
 
-  const livello = sez.area === 'riservata' ? LIVELLI.find((l) => l.id === sez.livello_min)?.nome : sez.area === 'formazione' ? 'Pubblica (materiale formativo)' : 'Pubblica'
+  const livello = sez.area === 'riservata' ? LIVELLI.find((l) => l.id === sez.livello_min)?.nome : sez.area === 'formazione' ? 'Testi del PDF del materiale formativo' : 'Pubblica'
 
   return (
     <div>

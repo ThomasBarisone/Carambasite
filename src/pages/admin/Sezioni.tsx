@@ -44,7 +44,7 @@ export default function Sezioni() {
         }
       />
       <div className="mb-5">
-        <Tabs value={area} onChange={setArea} items={[{ id: 'riservata', label: 'Area riservata' }, { id: 'formazione', label: 'Materiale formativo (pubblico)' }]} />
+        <Tabs value={area} onChange={setArea} items={[{ id: 'riservata', label: 'Area riservata' }, { id: 'formazione', label: 'Materiale formativo (testi del PDF)' }]} />
       </div>
       {loading ? (
         <Loading />
@@ -134,7 +134,7 @@ export default function Sezioni() {
               <Field label="Dove">
                 <select className="input" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value as AreaSezione })}>
                   <option value="riservata">Area riservata</option>
-                  <option value="formazione">Materiale formativo (pubblico)</option>
+                  <option value="formazione">Materiale formativo (testi del PDF)</option>
                 </select>
               </Field>
               {f.area === 'riservata' && (

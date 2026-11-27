@@ -1,9 +1,11 @@
 // Genera il PDF del Materiale Formativo con gli stessi testi della pagina "Materiale formativo" del sito.
-// Uso: npm run gen:pdf [-- percorso/output.pdf]
+// Uso: npm run gen:pdf               → aggiorna public/materiale-formativo.pdf (quello scaricabile dal sito),
+//                                       la copertina public/img/materiale-copertina.jpg e src/data/materialePdf.ts
+//      npm run gen:pdf -- altro.pdf  → crea solo il PDF nel percorso indicato
 // Serve Chromium con Playwright (non è una dipendenza del sito: si usa quello installato sul computer).
 import { createRequire } from 'node:module'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -17,7 +19,8 @@ import { LIVELLI } from '../src/lib/types'
 import { Insegna } from '../src/components/Insegna'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const OUT = resolve(process.argv[2] ?? 'Materiale_Formativo_Carabinieri_RSRP.pdf')
+const PER_IL_SITO = !process.argv[2]
+const OUT = resolve(process.argv[2] ?? join(ROOT, 'public/materiale-formativo.pdf'))
 
 // ------------------------------------------------------------ risorse incorporate (font e loghi)
 const b64 = (p: string) => readFileSync(join(ROOT, p)).toString('base64')
@@ -277,7 +280,27 @@ try {
     if (idx >= 0) pagine[c.slug] = idx + 1
   })
   await stampa(pagine, OUT)
-  console.log(`PDF creato: ${OUT} (${testo.length - 1} pagine)`, pagine)
+  const totale = testo.length - 1
+  console.log(`PDF creato: ${OUT} (${totale} pagine)`, pagine)
+
+  if (PER_IL_SITO) {
+    // Copertina per l'anteprima nella pagina "Materiale formativo" (A4 a 96 dpi).
+    await page.setViewportSize({ width: 794, height: 1123 })
+    await page.locator('.copertina').screenshot({ path: join(ROOT, 'public/img/materiale-copertina.jpg'), type: 'jpeg', quality: 84 })
+    const dati = {
+      file: '/materiale-formativo.pdf',
+      nomeDownload: 'Materiale_Formativo_Carabinieri_RSRP.pdf',
+      pagine: totale,
+      byte: statSync(OUT).size,
+      edizione,
+      capitoli: capitoli.map((c) => c.titolo),
+    }
+    writeFileSync(
+      join(ROOT, 'src/data/materialePdf.ts'),
+      `// Generato da scripts/gen-materiale-pdf.tsx (npm run gen:pdf): non modificare a mano.\nexport const MATERIALE_PDF = ${JSON.stringify(dati, null, 2)} as const\n`,
+    )
+    console.log('Aggiornati anche public/img/materiale-copertina.jpg e src/data/materialePdf.ts')
+  }
 } finally {
   await browser.close()
   rmSync(tmp, { recursive: true, force: true })

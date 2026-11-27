@@ -1,14 +1,15 @@
 import { Children, isValidElement, useRef, useState, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Bold, Eye, FileDown, Heading2, Heading3, ImagePlus, Italic, List, ListOrdered, Pencil, Quote, Table } from 'lucide-react'
-import { useApp, useAsync } from '../lib/app'
-import { documentUrl, getDocuments, isLink, uploadImage } from '../lib/api'
-import { bytes, dataBreve } from '../lib/format'
-import { LIVELLI, type Documento } from '../lib/types'
+import { Bold, Eye, Heading2, Heading3, ImagePlus, Italic, List, ListOrdered, Pencil, Quote, Table } from 'lucide-react'
+import { useApp } from '../lib/app'
+import { uploadImage } from '../lib/api'
+import { LIVELLI } from '../lib/types'
 import { Insegna } from './Insegna'
-import { Emblema } from './Emblema'
+import { DocumentiList } from './DocumentiList'
 import { Spinner, useUi } from './ui'
+
+export { DocumentiList }
 
 function textOf(children: ReactNode): string {
   let s = ''
@@ -43,40 +44,6 @@ export function GradiGrid() {
           </div>
         )
       })}
-    </div>
-  )
-}
-
-export function DocumentiList({ categoria }: { categoria: string }) {
-  const { data, loading } = useAsync(getDocuments, [])
-  const { toast } = useUi()
-  const docs = (data ?? []).filter((d) => d.categoria === categoria)
-  if (loading) return <Spinner />
-  if (!docs.length) return <p className="text-sm italic text-notte-300">Nessun documento caricato al momento.</p>
-  const apri = async (d: Documento) => {
-    try {
-      const url = await documentUrl(d)
-      if (!url) throw new Error('File non disponibile')
-      window.open(url, '_blank', 'noopener')
-    } catch (e) {
-      toast(e instanceof Error ? e.message : String(e), 'err')
-    }
-  }
-  return (
-    <div className="not-prose grid gap-3 sm:grid-cols-2">
-      {docs.map((d) => (
-        <button key={d.id} onClick={() => apri(d)} className="card card-hover flex items-center gap-3 p-4 text-left">
-          <Emblema size={40} tono="notte">
-            <FileDown className="h-4 w-4" />
-          </Emblema>
-          <div className="min-w-0">
-            <div className="truncate font-semibold text-white">{d.titolo}</div>
-            <div className="text-xs text-notte-300">
-              {dataBreve(d.created_at)} · {isLink(d) ? 'Link' : bytes(d.size)}
-            </div>
-          </div>
-        </button>
-      ))}
     </div>
   )
 }
