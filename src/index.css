@@ -327,6 +327,9 @@
   .prose-rsrp blockquote {
     @apply rounded-r-xl border-l-4 border-arma-500 bg-arma-600/10 px-4 py-3 text-slate-200;
   }
+  .prose-rsrp blockquote p {
+    white-space: pre-line;
+  }
   .prose-rsrp blockquote > * + * {
     @apply mt-2;
   }
