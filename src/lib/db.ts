@@ -35,6 +35,9 @@ export interface Adapter {
 function traduci(msg: string): string {
   if (/Invalid login credentials/i.test(msg)) return 'Email o password non corretti'
   if (/Email not confirmed/i.test(msg)) return 'Email non confermata'
+  if (/Invalid API key|No API key found/i.test(msg)) return 'Chiave Supabase non valida: controlla VITE_SUPABASE_ANON_KEY su Vercel e rifai il Redeploy'
+  if (/Database error querying schema|Database error granting user|Database error finding user/i.test(msg)) return `Errore del database durante l'accesso (${msg}). Rilancia la correzione SQL indicata nella guida.`
+  if (/permission denied for (table|schema|function|sequence)/i.test(msg)) return `Permessi del database mancanti (${msg}). Rilancia lo script SQL di installazione.`
   if (/row-level security|permission denied/i.test(msg)) return 'Permesso negato: il tuo grado non consente questa operazione'
   if (/JSON object requested|0 rows/i.test(msg)) return 'Permesso negato o elemento non trovato'
   if (/duplicate key/i.test(msg)) return 'Esiste già un elemento con questo nome'

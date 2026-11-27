@@ -13,7 +13,7 @@ export function Loghi({ size = 40, className = '' }: { size?: number; className?
 /** Scie tricolori animate (ispirate alle Frecce Tricolori) usate negli sfondi. */
 export function ScieTricolori({ className = '' }: { className?: string }) {
   return (
-    <svg className={`pointer-events-none ${className}`} viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <svg className={`pointer-events-none [transform:translateZ(0)] ${className}`} viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
         <linearGradient id="sv" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#0a9a4b" stopOpacity="0" />
@@ -35,9 +35,9 @@ export function ScieTricolori({ className = '' }: { className?: string }) {
         </filter>
       </defs>
       <g filter="url(#blur-scie)">
-        <path className="animate-scie" style={{ ['--rot' as string]: '-4deg', transformOrigin: '600px 700px' }} d="M600 720 C 560 520, 420 300, 230 -40 L 330 -40 C 480 280, 590 500, 620 720 Z" fill="url(#sv)" />
-        <path className="animate-scie" style={{ ['--rot' as string]: '0deg', transformOrigin: '600px 700px', animationDelay: '-2s' }} d="M590 720 C 590 500, 600 260, 600 -40 L 660 -40 C 650 260, 625 500, 625 720 Z" fill="url(#sb)" />
-        <path className="animate-scie" style={{ ['--rot' as string]: '4deg', transformOrigin: '600px 700px', animationDelay: '-4s' }} d="M610 720 C 650 520, 790 300, 980 -40 L 880 -40 C 730 280, 630 500, 600 720 Z" fill="url(#sr)" />
+        <path className="scia" style={{ ['--rot' as string]: '-4deg', transformOrigin: '600px 700px' }} d="M600 720 C 560 520, 420 300, 230 -40 L 330 -40 C 480 280, 590 500, 620 720 Z" fill="url(#sv)" />
+        <path className="scia" style={{ ['--rot' as string]: '0deg', transformOrigin: '600px 700px', animationDelay: '-2s' }} d="M590 720 C 590 500, 600 260, 600 -40 L 660 -40 C 650 260, 625 500, 625 720 Z" fill="url(#sb)" />
+        <path className="scia" style={{ ['--rot' as string]: '4deg', transformOrigin: '600px 700px', animationDelay: '-4s' }} d="M610 720 C 650 520, 790 300, 980 -40 L 880 -40 C 730 280, 630 500, 600 720 Z" fill="url(#sr)" />
       </g>
     </svg>
   )

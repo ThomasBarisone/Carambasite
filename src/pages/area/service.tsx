@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { Building2, Play, Radio, Square } from 'lucide-react'
 import { getOpenSession, getUnits, serviceStart, serviceStop } from '../../lib/api'
 import { useAuth } from '../../lib/app'
-import { timer } from '../../lib/format'
+import { durata, timer } from '../../lib/format'
 import type { ServiceSession, Unit } from '../../lib/types'
 import { Modal, Spinner, useUi } from '../../components/ui'
 
@@ -124,9 +124,20 @@ export function useNow(intervalMs = 1000) {
   return now
 }
 
+/** Cronometro hh:mm:ss che si aggiorna da solo senza ridisegnare la pagina intera. */
+export function Cronometro({ since, className = '' }: { since: string; className?: string }) {
+  const now = useNow(1000)
+  return <span className={className}>{timer(now - new Date(since).getTime())}</span>
+}
+
+/** Durata indicativa (aggiornata ogni 30 secondi). */
+export function DurataDa({ since }: { since: string }) {
+  const now = useNow(30000)
+  return <>{durata(now - new Date(since).getTime())}</>
+}
+
 export function ServiceButton({ compact }: { compact?: boolean }) {
   const { open, loading, askStart, stop } = useService()
-  const now = useNow()
   if (loading) return null
   if (!open)
     return (
@@ -138,7 +149,7 @@ export function ServiceButton({ compact }: { compact?: boolean }) {
     <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-1 pl-3 pr-1">
       <span className="h-2 w-2 animate-pulse-soft rounded-full bg-emerald-400" />
       <span className="hidden font-display text-sm tracking-wider text-emerald-200 sm:inline">{open.unit}</span>
-      <span className="font-mono text-sm tabular-nums text-white">{timer(now - new Date(open.started_at).getTime())}</span>
+      <Cronometro since={open.started_at} className="font-mono text-sm tabular-nums text-white" />
       <button onClick={stop} className="btn btn-sm bg-arma-600 text-white hover:bg-arma-500" title="Termina servizio">
         <Square className="h-3.5 w-3.5 fill-current" /> <span className="hidden sm:inline">Termina</span>
       </button>

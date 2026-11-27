@@ -6,8 +6,8 @@ import { Emblema } from '../../components/Emblema'
 import { Stat } from '../../components/ui'
 import { dashboardStats, getBacheca, onDutyNow } from '../../lib/api'
 import { useApp, useAsync, useAuth } from '../../lib/app'
-import { durata, fraTempo, ora, oreDec, timer } from '../../lib/format'
-import { useNow, useService } from './service'
+import { fraTempo, ora, oreDec } from '../../lib/format'
+import { Cronometro, DurataDa, useService } from './service'
 
 function saluto() {
   const h = new Date().getHours()
@@ -18,7 +18,6 @@ export default function Dashboard() {
   const { profile, rank, perms } = useAuth()
   const { settings, rankById } = useApp()
   const service = useService()
-  const now = useNow(1000)
   const stats = useAsync(dashboardStats, [service.version])
   const duty = useAsync(onDutyNow, [service.version])
   const bacheca = useAsync(getBacheca, [])
@@ -63,7 +62,7 @@ export default function Dashboard() {
                   </span>
                   <span className="font-display text-lg tracking-wider text-white">{service.open.unit}</span>
                 </div>
-                <div className="mt-2 font-mono text-4xl tabular-nums text-white">{timer(now - new Date(service.open.started_at).getTime())}</div>
+                <Cronometro since={service.open.started_at} className="mt-2 block font-mono text-4xl tabular-nums text-white" />
                 <div className="mt-1 text-xs text-notte-300">Dalle {ora(service.open.started_at)}</div>
                 <button onClick={service.stop} className="btn-primary mt-3 w-full">
                   Termina servizio
@@ -149,7 +148,9 @@ export default function Dashboard() {
                       <div className="truncate text-sm font-semibold text-white">
                         {r?.abbr} {d.nome} {d.cognome}
                       </div>
-                      <div className="text-xs text-notte-300">da {durata(now - new Date(d.started_at).getTime())}</div>
+                      <div className="text-xs text-notte-300">
+                        da <DurataDa since={d.started_at} />
+                      </div>
                     </div>
                     <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-display text-sm tracking-wider text-emerald-200">{d.unit}</span>
                   </li>

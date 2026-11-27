@@ -49,14 +49,14 @@ export default function Login() {
               <span className="label">Email di servizio</span>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-notte-300" />
-                <input className="input pl-10" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="nome.cognome@rsrp.it" />
+                <input className="input pl-10" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="nome.cognome@rsrp.it" />
               </div>
             </label>
             <label className="block">
               <span className="label">Password</span>
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-notte-300" />
-                <input className="input px-10" type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <input className="input px-10" type={show ? 'text' : 'password'} autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-notte-300 hover:text-white" aria-label={show ? 'Nascondi password' : 'Mostra password'}>
                   {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

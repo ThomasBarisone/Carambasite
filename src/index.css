@@ -101,7 +101,7 @@
   --edge: rgb(255 255 255 / 0.11);
   --cut: 14px;
   border: 1px solid var(--edge);
-  background-color: rgb(9 18 38 / 0.78);
+  background-color: rgb(9 18 38 / 0.9);
   background-image:
     linear-gradient(to top right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px)),
     linear-gradient(to top right, transparent calc(50% - 1px), var(--edge) calc(50% - 1px), var(--edge) calc(50% + 1px), transparent calc(50% + 1px)),
@@ -111,7 +111,6 @@
   background-repeat: no-repeat;
   background-origin: border-box;
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-  backdrop-filter: blur(6px);
 }
 @utility card-hover {
   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.3s;
@@ -361,6 +360,20 @@
 * {
   scrollbar-width: thin;
   scrollbar-color: #243a68 transparent;
+}
+
+/* Le scie tricolori si animano solo su computer: su telefono restano ferme (più leggero) */
+@keyframes scie {
+  from { transform: translateX(-2%) rotate(var(--rot, 0deg)) scaleY(0.96); opacity: 0.55; }
+  to { transform: translateX(2%) rotate(var(--rot, 0deg)) scaleY(1.04); opacity: 0.85; }
+}
+.scia {
+  transform: rotate(var(--rot, 0deg));
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .scia {
+    animation: scie 7s ease-in-out infinite alternate;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

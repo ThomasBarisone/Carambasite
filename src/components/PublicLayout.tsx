@@ -38,7 +38,7 @@ function Navbar() {
     }`
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled || open ? 'border-b border-white/10 bg-notte-950/90 shadow-2xl shadow-black/30 backdrop-blur-lg' : 'bg-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled || open ? 'border-b border-white/10 bg-notte-950/95 shadow-2xl shadow-black/30 lg:bg-notte-950/90 lg:backdrop-blur-lg' : 'bg-transparent'}`}>
       <div className="tricolore h-[3px] w-full" />
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Navigazione principale">
         <Link to="/" className="flex shrink-0 items-center gap-3" aria-label="Home">

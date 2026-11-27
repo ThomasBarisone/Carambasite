@@ -20,7 +20,7 @@ export function Emblema({ children, size = 48, tono = 'arma', stitched = false, 
   const t = TONI[tono]
   return (
     <span className={`relative inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size * 1.125, color: t.ink }}>
-      <svg viewBox="0 0 48 54" className="absolute inset-0 h-full w-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" aria-hidden>
+      <svg viewBox="0 0 48 54" className="absolute inset-0 h-full w-full md:drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" aria-hidden>
         <defs>
           <linearGradient id={`g${id}`} x1="0" y1="0" x2="0.35" y2="1">
             <stop offset="0" stopColor={t.a} />
@@ -42,7 +42,7 @@ export function Toppa({ sigla, icon, size = 120 }: { sigla: string; icon: ReactN
   const id = useId().replace(/:/g, '')
   return (
     <div className="relative" style={{ width: size, height: size * 1.125 }}>
-      <svg viewBox="0 0 48 54" className="absolute inset-0 h-full w-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" role="img" aria-label={`Toppa ${sigla}`}>
+      <svg viewBox="0 0 48 54" className="absolute inset-0 h-full w-full md:drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" role="img" aria-label={`Toppa ${sigla}`}>
         <defs>
           <linearGradient id={`t${id}`} x1="0" y1="0" x2="0.3" y2="1">
             <stop offset="0" stopColor="#13275a" />

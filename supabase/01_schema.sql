@@ -757,6 +757,12 @@ create policy rsrp_secret_all on public.secret_settings for all using (public.my
 -- Registro attività: solo Generali
 create policy rsrp_log_select on public.audit_log for select using (public.my_level() >= 5);
 
+-- Permessi di base per le API di Supabase (le regole RLS qui sopra decidono cosa si può davvero fare)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
+
 -- Funzioni interne: non richiamabili dall'esterno
 revoke execute on function public.log_action(text, text) from public, anon, authenticated;
 revoke execute on function public.notify_discord(text) from public, anon, authenticated;

@@ -185,7 +185,7 @@ function Shell() {
         </div>
       )}
       <div className="lg:pl-72">
-        <header className="sticky top-[3px] z-30 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-notte-950/85 px-4 backdrop-blur-lg sm:px-6">
+        <header className="sticky top-[3px] z-30 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-notte-950/95 px-4 lg:bg-notte-950/85 lg:backdrop-blur-lg sm:px-6">
           <div className="flex items-center gap-3">
             <button className="rounded-lg p-2 text-white hover:bg-white/10 lg:hidden" onClick={() => setDrawer(true)} aria-label="Apri menu">
               <Menu className="h-6 w-6" />
