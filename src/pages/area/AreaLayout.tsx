@@ -62,8 +62,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation()
   const { data: sezioni } = useAsync(() => getSections('riservata'), [level])
   const { data: stats, reload } = useAsync(dashboardStats, [])
+  // Aggiorna i contatori a ogni cambio pagina (la chiusura del menu mobile la gestisce Shell).
   useEffect(() => {
-    onNavigate?.()
     const t = setTimeout(() => void reload(), 300)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,7 +95,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Area riservata">
+      <nav
+        className="flex-1 space-y-5 overflow-y-auto px-3 pb-4"
+        aria-label="Area riservata"
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a')) onNavigate?.()
+        }}
+      >
         <NavGroup
           title="Generale"
           items={[
@@ -167,6 +173,21 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 function Shell() {
   const [drawer, setDrawer] = useState(false)
+  const { pathname } = useLocation()
+  // Chiude il menu mobile quando si cambia pagina. Prima lo chiudeva la Sidebar appena montata,
+  // quindi il menu si apriva e si richiudeva subito.
+  useEffect(() => setDrawer(false), [pathname])
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false)
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [drawer])
   return (
     <div className="min-h-screen bg-notte-950">
       <div className="tricolore fixed inset-x-0 top-0 z-50 h-[3px]" />
@@ -176,7 +197,7 @@ function Shell() {
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/70" onClick={() => setDrawer(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[85%] max-w-xs border-r border-white/10 bg-notte-900 pt-[3px] shadow-2xl">
+          <aside className="absolute inset-y-0 left-0 w-[85%] max-w-xs border-r border-white/10 bg-notte-900 pt-[3px] shadow-2xl" role="dialog" aria-modal="true" aria-label="Menu">
             <button className="absolute right-3 top-5 rounded-lg p-1.5 text-notte-200 hover:bg-white/10" onClick={() => setDrawer(false)} aria-label="Chiudi menu">
               <X className="h-5 w-5" />
             </button>
@@ -187,7 +208,7 @@ function Shell() {
       <div className="lg:pl-72">
         <header className="sticky top-[3px] z-30 flex h-16 items-center justify-between gap-3 border-b border-white/10 bg-notte-950/95 px-4 lg:bg-notte-950/85 lg:backdrop-blur-lg sm:px-6">
           <div className="flex items-center gap-3">
-            <button className="rounded-lg p-2 text-white hover:bg-white/10 lg:hidden" onClick={() => setDrawer(true)} aria-label="Apri menu">
+            <button className="rounded-lg p-2 text-white hover:bg-white/10 lg:hidden" onClick={() => setDrawer(true)} aria-label="Apri menu" aria-expanded={drawer}>
               <Menu className="h-6 w-6" />
             </button>
             <div className="hidden font-serif text-xs tracking-[0.3em] text-oro-300 uppercase sm:block">Area Riservata</div>
