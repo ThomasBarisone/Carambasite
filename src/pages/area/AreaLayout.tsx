@@ -210,7 +210,7 @@ export function AreaLayout() {
   if (!profile || profile.stato !== 'attivo') {
     const msg = !profile
       ? profileError
-        ? `Il profilo non si è potuto caricare dal database: ${profileError}. Se sei l'amministratore, lancia supabase/correzione_accesso.sql nel SQL Editor di Supabase.`
+        ? `Il profilo non si è potuto caricare dal database: ${profileError.replace(/\.+$/, '')}. Se sei l'amministratore, lancia supabase/correzione_accesso.sql nel SQL Editor di Supabase.`
         : 'Questo account non è associato a nessun militare. Contatta il Comando.'
       : profile.stato === 'sospeso'
         ? 'Il tuo account è stato sospeso dal Comando. Contatta un Generale per maggiori informazioni.'
