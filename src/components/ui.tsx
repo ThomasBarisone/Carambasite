@@ -175,7 +175,7 @@ export function useUi() {
 // ------------------------------------------------------------ tabs
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { id: T; label: ReactNode }[] }) {
   return (
-    <div className="flex gap-1 overflow-x-auto border-b border-white/10 pb-px" role="tablist">
+    <div className="flex flex-wrap gap-1 border-b border-white/10 pb-px" role="tablist">
       {items.map((it) => (
         <button
           key={it.id}
